@@ -15,6 +15,7 @@ Run `python seed_dev.py` in `backend/` before a run to reset the demo data.
 |---|---|---|
 | `npm run e2e:core` | Sign in, create, edit, upload images, live preview, publish, republish, unpublish, delete | backend + frontend |
 | `npm run e2e:sessions` | Two tabs can't overwrite each other; renaming an address keeps old links working | backend + frontend |
+| `npm run e2e:cookies` | Sign-in without optional-cookie consent, preference changes, Google startup, logout, Terms enforcement, and mobile popup | production frontend build; starts its own isolated backend fixture and frontend; Chrome by default |
 | `npm run e2e:accounts` | Real sign-up with an emailed code, refused addresses, sign-in and out, deleting an account | the backend log (below) and internet (DNS lookups) |
 | `npm run e2e:features` | The AI assistant, search settings, share previews, sitemap, subdomains, reporting | the special set-up (below) |
 

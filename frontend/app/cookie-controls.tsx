@@ -1,22 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
-import { acceptedCookiePreference, cookiePreferenceName, cookiePreferenceSeconds } from "@/lib/cookie-preference";
+import { useId, useSyncExternalStore } from "react";
+import { acceptedCookiePreference, declinedCookiePreference, cookiePreferenceName, cookiePreferenceSeconds } from "@/lib/cookie-preference";
 
 const changeEvent = "portfolabs-cookie-preference";
-const declinedKey = "portfolabs_cookie_declined_until";
-let declinedInMemory = false;
+const storageKey = "portfolabs:optional-cookies:v1";
+let memoryChoice: "allowed" | "declined" | undefined;
 
 function preference() {
-  if (document.cookie.split(/;\s*/).includes(`${cookiePreferenceName}=${acceptedCookiePreference}`)) return "allowed";
-  if (declinedInMemory) return "declined";
+  const cookies = document.cookie.split(/;\s*/);
+  if (cookies.includes(`${cookiePreferenceName}=${acceptedCookiePreference}`)) return "allowed";
+  if (cookies.includes(`${cookiePreferenceName}=${declinedCookiePreference}`)) return "declined";
   try {
-    if (Number(localStorage.getItem(declinedKey)) > Date.now()) return "declined";
-  } catch {
-    // The visitor can still make a choice when browser storage is unavailable.
-  }
-  return "undecided";
+    const saved = JSON.parse(localStorage.getItem(storageKey) ?? "null");
+    if (saved?.expires > Date.now() && (saved.choice === "allowed" || saved.choice === "declined")) return saved.choice as "allowed" | "declined";
+  } catch { /* A choice can still be remembered for this visit. */ }
+  return memoryChoice ?? "undecided";
 }
 
 function subscribe(notify: () => void) {
@@ -34,61 +34,36 @@ export function useCookiePreference() {
   return useSyncExternalStore(subscribe, preference, () => null);
 }
 
-export default function CookieControls({ settings = false, forAccount = false }: { settings?: boolean; forAccount?: boolean }) {
+export default function CookieControls({ settings = false }: { settings?: boolean }) {
   const current = useCookiePreference();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const id = useId();
 
-  async function choose(allow: boolean) {
-    setError("");
-    const secure = location.protocol === "https:" ? "; Secure" : "";
-    if (!allow && current === "allowed") {
-      setBusy(true);
-      try {
-        const response = await fetch("/api/auth/logout", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: "{}",
-        });
-        if (!response.ok) throw new Error();
-      } catch {
-        setError("We couldn’t clear your sign-in cookies. Please try again.");
-        setBusy(false);
-        return;
-      }
-    }
-
-    if (allow || current === "allowed") {
-      document.cookie = `${cookiePreferenceName}=${allow ? acceptedCookiePreference : ""}; Path=/; Max-Age=${allow ? cookiePreferenceSeconds : 0}; SameSite=Lax${secure}`;
-    }
-    declinedInMemory = !allow;
+  function choose(allow: boolean) {
+    const choice = allow ? "allowed" : "declined";
+    memoryChoice = choice;
+    // This preference never controls authentication or clears a session.
+    document.cookie = `${cookiePreferenceName}=${allow ? acceptedCookiePreference : declinedCookiePreference}; Path=/; Max-Age=${cookiePreferenceSeconds}; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
     try {
-      if (allow) localStorage.removeItem(declinedKey);
-      else localStorage.setItem(declinedKey, String(Date.now() + cookiePreferenceSeconds * 1000));
-    } catch {
-      // Keep the choice for this visit when local storage is blocked.
-    }
+      localStorage.setItem(storageKey, JSON.stringify({ choice, expires: Date.now() + cookiePreferenceSeconds * 1000 }));
+    } catch { /* Keep the in-memory preference when storage is unavailable. */ }
     window.dispatchEvent(new Event(changeEvent));
-    if (allow && preference() !== "allowed") setError("Your browser blocked cookies. Enable cookies to sign in.");
-    setBusy(false);
   }
 
-  if (!settings && (current === null || (current !== "undecided" && (!forAccount || current === "allowed")))) return null;
+  if (!settings && current !== "undecided") return null;
 
   return (
-    <section className={settings ? "cookie-panel" : forAccount ? "cookie-panel cookie-panel-account" : "cookie-panel cookie-panel-banner"}
-      aria-labelledby={settings ? "cookie-settings" : "cookie-notice-title"}>
+    <section className={settings ? "cookie-panel" : "cookie-panel cookie-panel-banner"} aria-labelledby={id}>
       <div className="cookie-panel-copy">
-        <h2 id={settings ? "cookie-settings" : "cookie-notice-title"}>{settings ? "Your cookie settings" : "Essential cookies"}</h2>
-        <p>{settings
-          ? "You can browse with cookies off. Turning them off here also signs you out in this browser."
-          : <>We use cookies to verify your email and keep you signed in. You can browse without them. <Link href="/cookies" target={forAccount ? "_blank" : undefined} rel={forAccount ? "noopener noreferrer" : undefined}>Cookie policy</Link></>}</p>
-        {settings && <p role="status" className="cookie-status">{current === "allowed" ? "Essential cookies allowed" : current === "declined" ? "Cookies declined" : current === "undecided" ? "No choice saved" : ""}</p>}
-        {error && <p className="account-error" role="alert">{error}</p>}
+        <div className="cookie-heading"><span className="cookie-seal" aria-hidden="true">✳</span><span className="cookie-eyebrow">YOUR BROWSER. YOUR CHOICE.</span></div>
+        <h2 id={id}>{settings ? "Your cookie preferences" : "A little privacy, by design."}</h2>
+        <p>Essential cookies keep sign-in and account security working. They remain active when you use those features. Optional cookies are your choice.</p>
+        <p>We currently use no analytics or advertising cookies. Accepting or declining below won’t affect sign-in. <Link href="/cookies">Read our Cookie Policy</Link></p>
+        <div className="cookie-category"><span>Essential</span><strong>Always active for sign-in</strong></div>
+        {settings && <p role="status" className="cookie-status">{current === "allowed" ? "Optional cookies accepted" : current === "declined" ? "Optional cookies declined" : current === "undecided" ? "Optional cookies off until you choose" : "Checking preference…"}</p>}
       </div>
       <div className="cookie-actions">
-        <button type="button" className="cookie-button" disabled={busy || current === null || current === "declined"} onClick={() => void choose(false)}>Decline cookies</button>
-        <button type="button" className="cookie-button" disabled={busy || current === null || current === "allowed"} onClick={() => void choose(true)}>Allow essential cookies</button>
+        <button type="button" className="cookie-button" disabled={current === null || (settings && current === "declined")} onClick={() => choose(false)}>Decline optional</button>
+        <button type="button" className="cookie-button cookie-accept" disabled={current === null || (settings && current === "allowed")} onClick={() => choose(true)}>Accept optional</button>
       </div>
     </section>
   );

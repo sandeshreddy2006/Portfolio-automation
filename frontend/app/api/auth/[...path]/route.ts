@@ -1,6 +1,6 @@
 import { revalidateTag } from "next/cache";
 import type { NextRequest } from "next/server";
-import { allowsAuthCookies, authCookieHeader, authHeaders, backendAuthUrl, signedOutHeaders } from "../backend";
+import { authCookieHeader, authHeaders, backendAuthUrl, signedOutHeaders } from "../backend";
 
 const getRoutes = new Set(["session", "google/start", "google/callback", "verification"]);
 const postRoutes = new Set(["register", "login", "verify", "set-password", "logout", "delete/start", "delete/confirm", "verification/resend", "password/reset/start", "password/reset/confirm", "password/change/start", "password/change/confirm"]);
@@ -19,16 +19,8 @@ async function forward(
   }
 
   const signingOut = endpoint === "logout";
-  if (!signingOut && !allowsAuthCookies(request)) {
-    if (endpoint === "session") return Response.json(null, { headers: authHeaders });
-    if (endpoint.startsWith("google/")) {
-      return new Response(null, { status: 303, headers: { ...authHeaders, Location: "/auth?error=cookies" } });
-    }
-    return Response.json({ detail: "Allow essential cookies to use your account." }, { status: 403, headers: authHeaders });
-  }
-
   const headers = new Headers();
-  const cookies = authCookieHeader(request, signingOut);
+  const cookies = authCookieHeader(request);
   if (cookies) headers.set("Cookie", cookies);
   if (endpoint === "google/start") headers.set("X-Portfolabs-Origin", request.nextUrl.origin);
 

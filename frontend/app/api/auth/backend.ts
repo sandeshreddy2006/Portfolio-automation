@@ -1,19 +1,13 @@
 import type { NextRequest } from "next/server";
-import { acceptedCookiePreference, cookiePreferenceName } from "@/lib/cookie-preference";
 
 export const authHeaders = { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" };
-
-export function allowsAuthCookies(request: NextRequest) {
-  return request.cookies.get(cookiePreferenceName)?.value === acceptedCookiePreference;
-}
 
 const authCookieNames = ["session", "challenge", "oauth"].flatMap((name) => [
     `portfolabs_${name}`,
     `__Host-portfolabs_${name}`,
 ]);
 
-export function authCookieHeader(request: NextRequest, signingOut = false) {
-  if (!signingOut && !allowsAuthCookies(request)) return "";
+export function authCookieHeader(request: NextRequest) {
   return authCookieNames.flatMap((name) => {
     const value = request.cookies.get(name)?.value;
     return value && /^[\w.-]+$/.test(value) ? [`${name}=${value}`] : [];

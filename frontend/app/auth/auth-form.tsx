@@ -6,7 +6,6 @@ import { useAccount } from "./use-account";
 import GoogleButton from "./google-button";
 import VerificationCode from "./verification-code";
 import ResendCode from "./resend-code";
-import CookieControls, { useCookiePreference } from "../cookie-controls";
 
 export type AuthStep = "login" | "register" | "verify" | "link" | "password" | "delete" | "delete-confirm" | "forgot" | "reset-confirm" | "change-password" | "change-confirm";
 const minimumPasswordLength = 8;
@@ -107,7 +106,7 @@ const steps = {
 };
 
 function googleMessage(error?: string) {
-  if (error === "cookies") return "Allow essential cookies before continuing with Google.";
+  if (error === "cookies") return "Your browser must allow the essential cookies needed for Google sign-in.";
   if (error === "google-config") return "Google sign-in hasn’t been configured yet.";
   if (error === "email") return "We couldn’t send a verification code. Please wait before trying again.";
   if (error === "unavailable") return "The account service is temporarily unavailable.";
@@ -120,7 +119,6 @@ function googleMessage(error?: string) {
 export default function AuthForm({ initialStep, googleError, deleted, passwordUpdated, destination, onStep }: {
   initialStep: AuthStep; googleError?: string; deleted: boolean; passwordUpdated: boolean; destination: string; onStep: (step: AuthStep) => void;
 }) {
-  const cookiesAllowed = useCookiePreference() === "allowed";
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(googleMessage(googleError));
   const [strength, setStrength] = useState(0);
@@ -177,10 +175,9 @@ export default function AuthForm({ initialStep, googleError, deleted, passwordUp
       <VerificationEnvelope key={resendCount} />
       <h1>{title}</h1>
       <p className="account-description">{description}</p>
-      <CookieControls forAccount />
       {deleted && initialStep === "login" && <p className="account-success" role="status">Your Portfolabs account has been deleted.</p>}
       {passwordUpdated && <p className="account-success" role="status">Password updated. Sign in with your new password.</p>}
-      {entry && <GoogleButton disabled={!cookiesAllowed} />}
+      {entry && <GoogleButton disabled={busy} />}
       <form className="account-form" method="post" onSubmit={submit}>
         {initialStep === "register" && (
           <label>Name<input name="name" autoComplete="name" maxLength={120} required /></label>
@@ -228,11 +225,11 @@ export default function AuthForm({ initialStep, googleError, deleted, passwordUp
           </label>
         )}
         {message && <p className="account-error" role="alert">{message}</p>}
-        <button className={deleting ? "primary-link account-delete-button" : "primary-link"} disabled={busy || !cookiesAllowed} type="submit">
+        <button className={deleting ? "primary-link account-delete-button" : "primary-link"} disabled={busy} type="submit">
           {busy ? "Please wait…" : action}
         </button>
       </form>
-      {verifyingEmail && cookiesAllowed && (
+      {verifyingEmail && (
         <ResendCode onResent={() => {
           setResendCount((count) => count + 1);
           setMessage("");

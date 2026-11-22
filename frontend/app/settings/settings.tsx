@@ -91,7 +91,7 @@ export default function Settings() {
   }, [email]);
 
   const name = account?.name.trim() || account?.email;
-  const cookieStatus = cookie === "allowed" ? "Essential cookies allowed" : cookie === "declined" ? "Cookies declined" : cookie === "undecided" ? "No choice saved" : "Checking preference…";
+  const cookieStatus = cookie === "allowed" ? "Optional cookies accepted" : cookie === "declined" ? "Optional cookies declined" : cookie === "undecided" ? "No choice saved" : "Checking preference…";
 
   return (
     <main className={`page-width ${styles.page}`}>

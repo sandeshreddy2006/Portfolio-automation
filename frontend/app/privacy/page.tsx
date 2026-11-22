@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Privacy Policy | Portfolabs", descri
 
 export default function PrivacyPage() {
   return (
-    <LegalPage current="/privacy" title="Privacy Policy" updated="12 November 2026">
+    <LegalPage current="/privacy" title="Privacy Policy" updated="22 November 2026">
       <p>Portfolabs helps you build and publish a portfolio website. This page explains what we collect, why, and the choices you have. We keep it short and plain on purpose.</p>
 
       <h2>What we collect</h2>
@@ -42,7 +42,7 @@ export default function PrivacyPage() {
       <p>When you deploy, we send the published page and its assets to your selected Vercel workspace. We exclude drafts and the private résumé file. If résumé downloads are enabled for the published portfolio, we may include a link to its Portfolabs download. Disconnecting through Portfolabs removes the saved connection and its associated deployment records from Portfolabs. To remove the deployed files, delete the copy in Vercel. See the <Link href="/eula">Vercel Integration EULA</Link> for the terms of use.</p>
 
       <h2>Cookies</h2>
-      <p>We ask before setting the essential cookies that keep you signed in and help verify your account. You can browse without cookies and change your choice on the <Link href="/cookies">Cookie Policy</Link> page.</p>
+      <p>We use essential cookies for sign-in, verification, and account security when you request those features. Optional cookies are a separate choice and declining them does not block sign-in or sign you out. We currently use no advertising or analytics cookies. Manage your optional-cookie preference on the <Link href="/cookies">Cookie Policy</Link> page.</p>
 
       <h2>Your choices</h2>
       <ul>
