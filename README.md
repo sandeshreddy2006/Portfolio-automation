@@ -68,6 +68,8 @@ width. It uses Chrome by default; set `E2E_BROWSER` to choose another installed 
 It does not contact real account, email, or hosting services.
 
 Template colors use scoped CSS variables with their original values as fallbacks.
+`npm run build` first validates template CSS declaration names, catching accidental
+color-variable substitutions into properties such as `white-space` before compilation.
 When adding or changing editable color variables, run
 `node scripts/template-color-catalog.mjs` from `frontend/` and commit the generated
 `lib/template-color-catalog.ts`. Palette values are validated as HEX colors by the backend

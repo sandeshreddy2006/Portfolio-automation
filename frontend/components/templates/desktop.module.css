@@ -42,11 +42,11 @@
   font-size: 14px;
   font-weight: 750;
   text-overflow: ellipsis;
-  var(--pf-color-c-ffffff, #ffffff)-space: nowrap;
+  white-space: nowrap;
 }
-.menuBar .showDesktop, .launcher summary { padding: 3px 5px; border: 0; border-radius: 4px; background: transparent; color: inherit; var(--pf-color-c-ffffff, #ffffff)-space: nowrap; }
+.menuBar .showDesktop, .launcher summary { padding: 3px 5px; border: 0; border-radius: 4px; background: transparent; color: inherit; white-space: nowrap; }
 .menuBar .showDesktop:hover, .launcher summary:hover, .launcher[open] summary { background: color-mix(in srgb, var(--pf-color-c-ffffff, #ffffff) 14.901961%, transparent); }
-.clock { margin-inline-start: auto; font-variant-numeric: tabular-nums; var(--pf-color-c-ffffff, #ffffff)-space: nowrap; }
+.clock { margin-inline-start: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .workspace {
   position: relative;
@@ -166,7 +166,7 @@
 .identity p { margin: 5px 0 0; color: var(--pf-color-c-5f5565, #5f5565); }
 .avatar { display: grid; flex: none; width: 54px; aspect-ratio: 1; place-items: center; border-radius: 50%; background: var(--pf-color-c-e1dcf6, #e1dcf6); object-fit: cover; font-weight: 800; }
 .cover { display: block; width: 100%; aspect-ratio: 16 / 9; margin-bottom: 15px; border-radius: 7px; object-fit: cover; }
-.description { var(--pf-color-c-ffffff, #ffffff)-space: pre-line; }
+.description { white-space: pre-line; }
 .action { display: inline-block; padding: 8px 12px; border-radius: 6px; background: var(--accent); color: var(--pf-color-c-ffffff, #ffffff); font-weight: 700; }
 .linkList { display: grid; gap: 8px; margin: 0; padding-inline-start: 20px; }
 .linkList a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
@@ -254,7 +254,7 @@
     color: inherit;
     text-align: center;
     text-overflow: ellipsis;
-    var(--pf-color-c-ffffff, #ffffff)-space: nowrap;
+    white-space: nowrap;
     cursor: grab;
     touch-action: none;
   }

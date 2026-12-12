@@ -5,8 +5,7 @@ export const templateColorCatalog: Record<string, string[]> = {
     "5a554b",
     "b3400f",
     "d9d0bd",
-    "f6f1e7",
-    "ffffff"
+    "f6f1e7"
   ],
   "terminal": [
     "000000",

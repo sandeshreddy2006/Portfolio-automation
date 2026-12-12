@@ -9,5 +9,5 @@
 .section ul { display: grid; gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
 .section h3 { margin: 0; font-size: 1.1rem; font-weight: 700; }
 .section p { margin: .25rem 0 0; font-size: 1rem; line-height: 1.55; }
-.description { var(--pf-color-c-ffffff, #ffffff)-space: pre-line; }
+.description { white-space: pre-line; }
 .section a { display: inline-block; margin-top: .35rem; text-decoration: underline; text-underline-offset: .2em; }
