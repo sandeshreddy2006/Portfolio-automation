@@ -30,7 +30,7 @@ codes are printed in the backend terminal.
 
 ## Customize portfolio colors
 
-All 11 templates support custom colors, including the admin-only Trainer Journal.
+All 12 templates support custom colors, including the admin-only Trainer Journal.
 In the editor, open **Colors**, enable **Click to select a color**, and click text,
 a button, or a background in the live preview. Choose one of the detected colors,
 then edit it with the visual color picker, a six-digit HEX value, or RGB values (0–255).
@@ -46,6 +46,19 @@ Each portfolio stores a separate palette for each template in its content JSON, 
 templates keeps earlier palettes. Published colors also apply on custom domains and are
 included in static exports to a user's Vercel account. Deploy both frontend and backend
 for this feature; no new environment variables or database columns are required.
+
+## Arsenal template
+
+Arsenal is available to all users. It combines a graphite/orange design, oversized
+typography, project case files, experience, credentials, and contact/résumé shortcuts
+with an original interactive WebGL energy driver. Move the pointer to inspect the 3D
+model and select **Fire a reveal** to cycle through project highlights. Project content
+remains accessible without firing. Sound starts off and only plays after the visitor
+enables it and fires. **Pause motion** and reduced-motion preferences stop nonessential
+animation. Mobile screens use a lower rendering resolution and frame rate; WebGL-unavailable
+browsers and static exports receive an illustrated fallback. Model metal and energy colors
+can be changed through the portfolio color editor. No external models, video services,
+or new environment variables are needed.
 
 ## Tests
 

@@ -1,6 +1,7 @@
 import { createElement, type ComponentType } from "react";
 import type { PortfolioContent } from "@/lib/portfolio";
 import { Aurora } from "./aurora";
+import { Arsenal } from "./arsenal";
 import { AstralNexus } from "./astral-nexus";
 import { Bento } from "./bento";
 import { Blocky } from "./blocky";
@@ -19,6 +20,7 @@ export type TemplateMeta = TemplateInfo & {
 };
 
 const components: Record<string, TemplateMeta["Component"]> = {
+  arsenal: Arsenal,
   editorial: Editorial,
   terminal: Terminal,
   bento: Bento,

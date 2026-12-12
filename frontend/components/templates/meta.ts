@@ -10,6 +10,13 @@ export type TemplateInfo = {
 
 export const templateInfo: TemplateInfo[] = [
   {
+    id: "arsenal",
+    name: "Arsenal",
+    tagline: "Graphite, electric orange, and an interactive 3D energy driver. Built to leave a mark.",
+    bestFor: "Developers, designers, and creators who want a cinematic portfolio with bold project visuals.",
+    swatches: ["#0b0e10", "#ff6a2a", "#f0ece3"],
+  },
+  {
     id: "astral-nexus",
     name: "Astral Nexus",
     tagline: "A cosmic observatory with a holographic dragon and orbiting project worlds.",

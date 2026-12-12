@@ -81,5 +81,5 @@ try{
  }
  await page.setViewportSize({width:390,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
  assert.deepEqual(errors,[]);
- console.log('PASS: click selection, HEX/RGB/native picker, save draft, publish/public rendering, reset/undo, all 11 templates, original defaults and mobile width.');
+ console.log(`PASS: click selection, HEX/RGB/native picker, save draft, publish/public rendering, reset/undo, all ${Object.keys(catalog).length} templates, original defaults and mobile width.`);
 }finally{await browser?.close();server.kill();await new Promise(r=>fixture.close(r));}

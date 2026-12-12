@@ -34,6 +34,17 @@ def test_unknown_template_is_rejected(client):
     assert create(owner, template_id="not-real").status_code == 422
 
 
+def test_arsenal_is_public_and_publishes_colors(client):
+    owner = login_as(make_user("arsenal@example.com"))
+    assert owner.get("/api/auth/session").json()["is_admin"] is False
+    colors = {"arsenal": {"ff6a2a": "#22aacc"}}
+    assert create(owner, template_id="arsenal", colors=colors).status_code == 201
+    assert owner.post("/api/portfolios/alex/publish").status_code == 200
+    published = client.get("/api/public/alex").json()["published_content"]
+    assert published["template_id"] == "arsenal"
+    assert published["colors"] == colors
+
+
 def test_colors_follow_draft_publish_and_reset(client):
     owner = login_as(make_user())
     colors = {"editorial": {"f6f1e7": "#123456"}, "terminal": {"7ee787": "#ABCDEF"}}

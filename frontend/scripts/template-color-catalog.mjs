@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
-const ids = ['editorial','terminal','bento','brutalist','blocky','aurora','astral-nexus','storefront','cinema','desktop','trainer-journal'];
+const ids = ['editorial','terminal','bento','brutalist','blocky','aurora','astral-nexus','storefront','cinema','desktop','trainer-journal','arsenal'];
 const catalog = {};
 for (const id of ids) {
   const files = [`components/templates/${id}.module.css`, `components/templates/${id}.tsx`, 'components/templates/career-sections.module.css'];

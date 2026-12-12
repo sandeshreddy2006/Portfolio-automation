@@ -12,6 +12,7 @@
     "e2e:sessions": "node e2e/sessions.mjs",
     "e2e:cookies": "node e2e/cookies.mjs",
     "e2e:colors": "node e2e/colors.mjs",
+    "e2e:arsenal": "node e2e/arsenal.mjs",
     "e2e:accounts": "node e2e/accounts.mjs",
     "e2e:features": "node e2e/features.mjs"
   },

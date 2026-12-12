@@ -450,5 +450,15 @@ export const templateColorCatalog: Record<string, string[]> = {
     "fff9e1",
     "fffdf0",
     "ffffff"
+  ],
+  "arsenal": [
+    "0b0e10",
+    "121719",
+    "20262a",
+    "303738",
+    "4b5359",
+    "909998",
+    "f0ece3",
+    "ff6a2a"
   ]
 };
