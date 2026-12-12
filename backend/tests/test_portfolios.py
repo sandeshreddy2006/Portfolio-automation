@@ -314,3 +314,14 @@ def test_career_sections_and_project_link_publish_with_the_draft(client):
     assert published["experience"] == additions["experience"]
     assert published["credentials"] == additions["credentials"]
     assert published["projects"][0]["url"] == additions["projects"][0]["url"]
+
+
+def test_ember_dragon_is_public_and_publishes_colors(client):
+    owner = login_as(make_user("ember-dragon@example.com"))
+    assert owner.get("/api/auth/session").json()["is_admin"] is False
+    colors = {"ember-dragon": {"ff3b1f": "#22aacc"}}
+    assert create(owner, template_id="ember-dragon", colors=colors).status_code == 201
+    assert owner.post("/api/portfolios/alex/publish").status_code == 200
+    published = client.get("/api/public/alex").json()["published_content"]
+    assert published["template_id"] == "ember-dragon"
+    assert published["colors"] == colors

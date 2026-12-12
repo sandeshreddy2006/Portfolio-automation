@@ -10,6 +10,13 @@ export type TemplateInfo = {
 
 export const templateInfo: TemplateInfo[] = [
   {
+    id: "ember-dragon",
+    name: "Ember Dragon",
+    tagline: "A crimson dragon, living embers, and a revolving holographic project archive.",
+    bestFor: "Creators who want a cinematic introduction and an interactive showcase.",
+    swatches: ["#100709", "#ff3b1f", "#ffbd59"],
+  },
+  {
     id: "arsenal",
     name: "Arsenal",
     tagline: "Graphite, electric orange, and an interactive 3D energy driver. Built to leave a mark.",

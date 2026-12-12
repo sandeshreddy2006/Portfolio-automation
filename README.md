@@ -30,7 +30,7 @@ codes are printed in the backend terminal.
 
 ## Customize portfolio colors
 
-All 12 templates support custom colors, including the admin-only Trainer Journal.
+All 13 templates support custom colors, including the admin-only Trainer Journal.
 In the editor, open **Colors**, enable **Click to select a color**, and click text,
 a button, or a background in the live preview. Choose one of the detected colors,
 then edit it with the visual color picker, a six-digit HEX value, or RGB values (0–255).
@@ -158,3 +158,11 @@ python moderate.py unpublish some-address # take a portfolio offline immediately
 - The template list lives in two places that must match: `frontend/components/templates/meta.ts`
   and `TEMPLATE_IDS` in `backend/app/portfolios.py`. A test fails if they drift apart.
 - Schema changes only ever add tables and columns (`backend/app/migrate.py` never drops anything).
+
+### Ember Dragon
+
+Ember Dragon is a public crimson-and-gold template with original illustrated dragon artwork, animated fire, floating glass panels, and a skippable name-reveal intro. Its project carousel supports full-turn dragging, keyboard navigation, and case-study dialogs. The orbit holds up to eight projects; Grid shows every project with its full description. Phones use a swipeable shelf, and reduced-motion or script-free exports show the readable grid. Pause motion stops ambient effects. The dragon is a layered illustration, while the carousel uses CSS 3D transforms.
+
+The editor supports project images, contact email, and custom colors while preserving the original palette by default. Published portfolios and static exports include the artwork. Deploy both frontend and backend to enable the new template.
+
+Run `npm run e2e:ember-dragon` from `frontend` after a production build to check the intro, artwork, carousel, case studies, mobile layout, saved palette, motion controls, and readable export fallback. This test also refreshes the gallery thumbnail from the rendered template. The illustration’s painted colors stay fixed; custom palette controls change the surrounding UI and generated fire effects.

@@ -202,3 +202,18 @@ def test_txt_verification_falls_back_to_public_dns(monkeypatch):
     assert not domains.owns_domain(domain)
     value = domain.challenge
     assert domains.owns_domain(domain)
+
+
+def test_ember_export_copies_only_known_artwork(monkeypatch):
+    from app import static_portfolio
+    version = datetime(2026, 12, 12, tzinfo=timezone.utc)
+    assets = {
+        "/p/ember": f'<link rel="stylesheet" href="/_next/static/ember.css"><div data-portfolio-export="{version.isoformat()}"><main><img src="/ember-dragon/dragon.webp"><img src="https://untrusted.example/image.webp"></main></div>'.encode(),
+        "/_next/static/ember.css": b"main{display:block}",
+        "/ember-dragon/dragon.webp": b"original-dragon",
+    }
+    monkeypatch.setattr(static_portfolio, "fetch_asset", lambda path, *_a, **_kw: assets[path])
+    files = export_files("ember", 1, content(template_id="ember-dragon"), version)
+    assert files["assets/ember-dragon.webp"] == b"original-dragon"
+    assert b'src="/assets/ember-dragon.webp"' in files["index.html"]
+    assert b"untrusted.example" not in files["index.html"]

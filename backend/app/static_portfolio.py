@@ -125,7 +125,8 @@ def utc(stamp: datetime) -> datetime:
 def export_files(slug: str, user_id: int, content: dict, published_at: datetime) -> dict[str, bytes]:
     keys = media.image_keys(user_id, content)
     image_urls = {f"/media/{key}": f"/assets/{key.rsplit('/', 1)[1]}" for key in keys}
-    markup = TemplateMarkup(image_urls)
+    bundled = {"/ember-dragon/dragon.webp": "/assets/ember-dragon.webp"} if content.get("template_id") == "ember-dragon" else {}
+    markup = TemplateMarkup({**image_urls, **bundled})
     markup.feed(fetch_asset(f"/p/{slug}", 4 * 1024 * 1024, html=True).decode("utf-8"))
     try:
         rendered_at = utc(datetime.fromisoformat(markup.version or ""))
@@ -143,6 +144,9 @@ def export_files(slug: str, user_id: int, content: dict, published_at: datetime)
         if len(files) >= MAX_ASSETS or total > MAX_BYTES:
             raise HTTPException(413, "This portfolio is too large to export. Try using fewer images.")
         files[path.lstrip("/")] = data
+
+    for source, destination in bundled.items():
+        add(destination, fetch_asset(source, 2 * 1024 * 1024))
 
     for key in sorted(keys):
         try:

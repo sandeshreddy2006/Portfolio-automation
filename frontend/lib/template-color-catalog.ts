@@ -460,5 +460,14 @@ export const templateColorCatalog: Record<string, string[]> = {
     "909998",
     "f0ece3",
     "ff6a2a"
+  ],
+  "ember-dragon": [
+    "100709",
+    "22100f",
+    "61362c",
+    "bb9e92",
+    "ff3b1f",
+    "ffbd59",
+    "fff0db"
   ]
 };
