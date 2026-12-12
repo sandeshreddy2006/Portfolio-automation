@@ -17,7 +17,7 @@ Run `python seed_dev.py` in `backend/` before a run to reset the demo data.
 | `npm run e2e:sessions` | Two tabs can't overwrite each other; renaming an address keeps old links working | backend + frontend |
 | `npm run e2e:cookies` | Sign-in without optional-cookie consent, preference changes, Google startup, logout, Terms enforcement, and mobile popup | production frontend build; starts its own isolated backend fixture and frontend; Chrome by default |
 | `npm run e2e:colors` | Click-to-select colors, HEX/RGB/picker, draft/publish, all template defaults, reset/undo and mobile layout | production frontend build; starts its own isolated backend fixture and frontend; Chrome by default |
-| `npm run e2e:arsenal` | Public access, actual WebGL rendering, firing/project highlights, silent default, motion controls, mobile, context loss and schematic fallback; refreshes the gallery thumbnail | production frontend build; starts its own frontend; Chrome with software WebGL by default |
+| `npm run e2e:arsenal` | Public access, WebGL rendering, 360° drag/touch/keyboard controls, project highlights, two-revolver intro, skip/replay, reduced motion, mobile and schematic fallback; refreshes the gallery thumbnail | production frontend build; starts its own frontend; Chrome with software WebGL by default |
 | `npm run e2e:accounts` | Real sign-up with an emailed code, refused addresses, sign-in and out, deleting an account | the backend log (below) and internet (DNS lookups) |
 | `npm run e2e:features` | The AI assistant, search settings, share previews, sitemap, subdomains, reporting | the special set-up (below) |
 

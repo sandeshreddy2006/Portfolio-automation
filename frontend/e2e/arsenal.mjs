@@ -8,7 +8,14 @@ const require=createRequire(import.meta.url);
 const sharp=require('sharp');
 const reservation=createServer();await new Promise(r=>reservation.listen(0,'127.0.0.1',r));const port=reservation.address().port;await new Promise(r=>reservation.close(r));
 const base=`http://localhost:${port}`;
-const server=spawn(process.execPath,[require.resolve('next/dist/bin/next'),'start','--hostname','127.0.0.1','--port',String(port)],{cwd:new URL('../',import.meta.url),env:{...process.env,BACKEND_URL:'http://127.0.0.1:9'},stdio:'ignore'});
+const backend=createServer((req,res)=>{
+ res.setHeader('Content-Type','application/json');
+ if(req.url==='/api/public/intro-test')return res.end(JSON.stringify({slug:'intro-test',published_at:'2026-12-12T12:00:00Z',show_branding:false,published_content:{template_id:'arsenal',name:'Casey Rivera',headline:'Creative engineer',bio:'A personal portfolio.',projects:[],links:[],colors:{arsenal:{ff6a2a:'#22aacc'}}}}));
+ if(req.url==='/api/auth/session')return res.end('null');
+ res.end('{}');
+});
+await new Promise(r=>backend.listen(0,'127.0.0.1',r));
+const server=spawn(process.execPath,[require.resolve('next/dist/bin/next'),'start','--hostname','127.0.0.1','--port',String(port)],{cwd:new URL('../',import.meta.url),env:{...process.env,BACKEND_URL:`http://127.0.0.1:${backend.address().port}`},stdio:'ignore'});
 let browser;
 try{
  for(let i=0;i<100;i++){try{if((await fetch(base+'/templates/arsenal/frame/full')).ok)break;}catch{}if(i===99)throw Error('Frontend did not start');await new Promise(r=>setTimeout(r,200));}
@@ -18,10 +25,46 @@ try{
  await page.goto(base+'/templates/arsenal');assert.equal(await page.getByRole('link',{name:'Use this template',exact:true}).count(),1);
  await page.goto(base+'/templates/arsenal/frame/full');await page.getByRole('heading',{name:'Alex Morgan',level:1,exact:true}).waitFor();
  await page.locator('[data-ready="true"]').waitFor();await page.waitForTimeout(1800);
+ assert.equal(await page.locator('dialog[open]').count(),0,'Gallery frames must not autoplay the intro');
+ await page.getByRole('button',{name:'Replay intro',exact:true}).click();
+ const intro=page.getByRole('dialog');await intro.waitFor();
+ assert.equal(await intro.locator('svg').count(),2);
+ assert.equal(await intro.getByRole('heading',{name:'Alex Morgan',level:2,exact:true}).count(),1);
+ await intro.getByRole('button',{name:'Skip intro',exact:false}).click();await intro.waitFor({state:'hidden'});
+ await page.getByRole('button',{name:'Replay intro',exact:true}).click();await intro.waitFor();await page.keyboard.press('Escape');await intro.waitFor({state:'hidden'});
+ assert(await page.getByRole('button',{name:'Replay intro',exact:true}).evaluate(el=>document.activeElement===el));
+ await page.getByRole('button',{name:'Replay intro',exact:true}).click();await intro.waitFor();await intro.waitFor({state:'hidden',timeout:6000});
+ assert.equal(await page.evaluate(()=>window.arsenalAudioContexts),0,'Intro must never start audio');
+ const opening=await browser.newPage({viewport:{width:390,height:844}});await opening.goto(base+'/p/intro-test');
+ const publicIntro=opening.getByRole('dialog');await publicIntro.waitFor();
+ assert.equal(await publicIntro.getByRole('heading',{name:'Casey Rivera',level:2,exact:true}).count(),1);
+ assert.equal(await publicIntro.evaluate(el=>getComputedStyle(el).getPropertyValue('--accent').trim()),'#22aacc');
+ await opening.waitForTimeout(2000);await opening.screenshot({path:'/tmp/portfolabs-arsenal-intro.png'});
+ assert.equal(await opening.evaluate(()=>document.documentElement.scrollWidth),390);
+ await publicIntro.getByRole('button',{name:'Enter portfolio',exact:false}).click();await publicIntro.waitFor({state:'hidden'});
+ const reduced=await browser.newPage({reducedMotion:'reduce'});await reduced.goto(base+'/p/intro-test');await reduced.getByRole('heading',{name:'Casey Rivera',level:1,exact:true}).waitFor();await reduced.waitForTimeout(150);
+ assert.equal(await reduced.locator('dialog[open]').count(),0,'Reduced-motion visits must skip automatic intro');
+ await reduced.getByRole('button',{name:'Replay intro',exact:true}).click();const reducedIntro=reduced.getByRole('dialog');await reducedIntro.waitFor();
+ assert.equal(await reducedIntro.locator('[data-intro-stage]').evaluate(el=>getComputedStyle(el).animationName),'none');
+ await reduced.keyboard.press('Escape');await reducedIntro.waitFor({state:'hidden'});
+
  assert.equal(await page.locator('canvas').evaluate(el=>el.getContext('webgl').getError()),0);
  assert(await page.getByRole('button',{name:'Sound off',exact:true}).isVisible());
  assert.equal(await page.evaluate(()=>window.arsenalAudioContexts),0);
  await page.screenshot({path:'/tmp/portfolabs-arsenal-desktop.png'});
+ const camera=async target=>target.locator('canvas').evaluate(el=>{const gl=el.getContext('webgl'),program=gl.getParameter(gl.CURRENT_PROGRAM);return Array.from(gl.getUniform(program,gl.getUniformLocation(program,'uEye')));});
+ const initialCamera=await camera(page);
+ const rect=await page.locator('canvas').boundingBox();
+ const origin={x:rect.x+40,y:rect.y+rect.height*.48};
+ await page.mouse.move(origin.x,origin.y);await page.mouse.down();
+ await page.mouse.move(origin.x+Math.PI/.008,origin.y,{steps:20});await page.waitForTimeout(60);
+ const backCamera=await camera(page);
+ assert(initialCamera[0]*backCamera[0]+initialCamera[2]*backCamera[2]<0,'Dragging halfway must reveal the opposite side');
+ await page.mouse.move(origin.x+Math.PI*2/.008,origin.y,{steps:20});await page.mouse.up();await page.waitForTimeout(60);
+ const fullCircle=await camera(page);assert(fullCircle.every((v,i)=>Math.abs(v-initialCamera[i])<.03),'A full 360-degree drag returns to the starting view');
+ await page.locator('canvas').focus();await page.keyboard.press('ArrowLeft');await page.waitForTimeout(60);
+ assert.notDeepEqual(await camera(page),initialCamera);
+ await page.getByRole('button',{name:'Reset view',exact:false}).click();await page.waitForTimeout(60);assert.deepEqual(await camera(page),initialCamera);
  const canvas=await page.locator('canvas').screenshot();const {data}=await sharp(canvas).removeAlpha().raw().toBuffer({resolveWithObject:true});
  let orange=0;for(let i=0;i<data.length;i+=3)if(data[i]>100&&data[i]>data[i+1]*1.4&&data[i+1]>data[i+2]*1.2)orange++;
  assert(orange>30,'Real 3D energy coils should be visibly rendered');
@@ -29,6 +72,9 @@ try{
  await page.getByRole('button',{name:'Fire a reveal',exact:false}).click();await page.getByRole('status').filter({hasText:'Field Notes'}).waitFor();
  assert.equal(await page.evaluate(()=>window.arsenalAudioContexts),0,'Firing must stay silent until explicitly enabled');
  await page.getByRole('button',{name:'Pause motion',exact:true}).click();assert.equal(await page.locator('main[data-motion]').getAttribute('data-motion'),'off');
+ await page.locator('canvas').focus();await page.keyboard.press('ArrowRight');await page.waitForTimeout(60);
+ assert.notDeepEqual(await camera(page),initialCamera,'Manual orbit must work with motion paused');
+ await page.keyboard.press('Home');await page.waitForTimeout(60);assert.deepEqual(await camera(page),initialCamera);
  await page.getByRole('link',{name:'Inspect project',exact:false}).click();assert.equal(new URL(page.url()).hash,'');
  for(const width of [360,768]){await page.setViewportSize({width,height:850});await page.evaluate(()=>scrollTo(0,0));assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);}
  await page.setViewportSize({width:360,height:850});await page.waitForTimeout(250);
@@ -36,11 +82,25 @@ try{
  await page.emulateMedia({reducedMotion:'reduce'});
  // Context loss must reveal the persistent schematic rather than leave a blank hero.
  await page.locator('canvas').evaluate(el=>el.getContext('webgl').getExtension('WEBGL_lose_context')?.loseContext());
- await page.locator('[data-ready]').waitFor({state:'detached'});assert(await page.locator('svg').first().isVisible());
+ await page.locator('[data-ready]').waitFor({state:'detached'});assert(await page.locator('canvas').locator('..').locator('svg').isVisible());
  const fallback=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
  await fallback.addInitScript(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return type==='webgl'?null:original.call(this,type,...args);};});
  await fallback.goto(base+'/templates/arsenal/frame/sparse');await fallback.getByRole('heading',{name:'Sam Rivera',level:1}).waitFor();assert.equal(await fallback.locator('[data-ready]').count(),0);await fallback.getByRole('button',{name:'Fire a reveal',exact:false}).click();await fallback.getByRole('status').filter({hasText:'Your next collaboration'}).waitFor();
  assert.equal(await fallback.evaluate(()=>document.documentElement.scrollWidth),390);
+ const touch=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+ await touch.goto(base+'/templates/arsenal/frame/full');await touch.locator('[data-ready="true"]').waitFor();await touch.waitForTimeout(80);
+ const touchCamera=await camera(touch),touchRect=await touch.locator('canvas').boundingBox();
+ const cdp=await touch.context().newCDPSession(touch);const point={x:touchRect.x+80,y:touchRect.y+touchRect.height*.5};
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:point.x+130,y:point.y+30}]});
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await touch.waitForTimeout(80);
+ assert.notDeepEqual(await camera(touch),touchCamera,'Touch drag must rotate under reduced motion');
+ assert.equal(await touch.evaluate(()=>scrollY),0,'Dragging the model should not also scroll the page');
+ assert.equal(await touch.locator('canvas[data-dragging]').count(),0);
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+ assert.equal(await touch.locator('canvas[data-dragging]').count(),0,'Canceled touch must release the drag state');
+ await touch.getByRole('button',{name:'Reset view',exact:false}).click();await touch.waitForTimeout(80);assert.deepEqual(await camera(touch),touchCamera);
  // Capture an actual template thumbnail, including the 3D view, for the homepage gallery.
  const thumb=await browser.newPage({viewport:{width:960,height:675},deviceScaleFactor:2,reducedMotion:'reduce'});await thumb.goto(base+'/templates/arsenal/frame/full');await thumb.locator('[data-ready="true"]').waitFor();await thumb.waitForTimeout(400);
  await sharp(await thumb.screenshot()).resize(960,675).webp({quality:88}).toFile('public/designs/arsenal.webp');
@@ -53,5 +113,5 @@ try{
  let cyan=0;for(let i=0;i<pixels.length;i+=3)if(pixels[i+1]>100&&pixels[i+2]>100&&pixels[i]<pixels[i+1]*.6)cyan++;
  assert(cyan>30,'Custom energy color must be visible on the 3D model');
  assert.deepEqual(errors,[]);
- console.log('PASS: public access, actual WebGL rendering, project reveals, silent default, motion controls, 360/768px layouts, reduced motion, context loss, no-WebGL fallback 3D palette colors and gallery thumbnail.');
-}finally{await browser?.close();server.kill();}
+ console.log('PASS: public access, actual WebGL rendering, project reveals, 360-degree drag, touch/keyboard/reset, silent default, motion controls, 360/768px layouts, reduced motion, context loss, no-WebGL fallback 3D palette colors, two-revolver intro, replay/skip/Escape/auto-close, reduced-motion bypass and gallery thumbnail.');
+}finally{await browser?.close();server.kill();await new Promise(r=>backend.close(r));}

@@ -49,10 +49,17 @@ for this feature; no new environment variables or database columns are required.
 
 ## Arsenal template
 
-Arsenal is available to all users. It combines a graphite/orange design, oversized
+Arsenal is available to all users. Public portfolio visits open with a silent, skippable
+cowboy-revolver animation that reveals the owner's name. **Skip intro**, **Enter portfolio**,
+or Escape dismiss it; **Replay intro** runs it again. Gallery/editor previews do not autoplay.
+Reduced-motion visitors bypass the automatic intro; manually replaying it shows a static
+name card instead. The opening uses original SVG illustrations and the template's custom palette.
+
+It combines a graphite/orange design, oversized
 typography, project case files, experience, credentials, and contact/résumé shortcuts
-with an original interactive WebGL energy driver. Move the pointer to inspect the 3D
-model and select **Fire a reveal** to cycle through project highlights. Project content
+with an original interactive WebGL energy driver. Drag the 3D model to orbit it through a full 360° (mouse or touch), or focus it and
+use the arrow keys. Select **Reset view** or press **Home** to restore the original
+camera. Manual rotation works even with motion paused or reduced-motion enabled. Select **Fire a reveal** to cycle through project highlights. Project content
 remains accessible without firing. Sound starts off and only plays after the visitor
 enables it and fires. **Pause motion** and reduced-motion preferences stop nonessential
 animation. Mobile screens use a lower rendering resolution and frame rate; WebGL-unavailable

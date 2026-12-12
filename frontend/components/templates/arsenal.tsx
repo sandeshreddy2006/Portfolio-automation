@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { initials, paragraphs, safeHref, safeImage, type PortfolioContent } from "@/lib/portfolio";
 import { ArsenalScene } from "./arsenal-scene";
+import { ArsenalIntro } from "./arsenal-intro";
 import { UserImage } from "./user-image";
 import styles from "./arsenal.module.css";
 
@@ -10,12 +11,13 @@ const subscribe = () => () => {};
 const client = () => true;
 const server = () => false;
 
-export function Arsenal({ content, resumeHref }: { content: PortfolioContent; resumeHref?: string }) {
+export function Arsenal({ content, resumeHref, portfolioKey }: { content: PortfolioContent; resumeHref?: string; portfolioKey?: string }) {
   const enhanced = useSyncExternalStore(subscribe, client, server);
   const [shot, setShot] = useState(0);
   const [motion, setMotion] = useState(true);
   const [sound, setSound] = useState(false);
   const [firing, setFiring] = useState(false);
+  const [introReplay, setIntroReplay] = useState(0);
   const audio = useRef<AudioContext | null>(null);
   const cooldown = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const about = paragraphs(content.bio);
@@ -46,10 +48,11 @@ export function Arsenal({ content, resumeHref }: { content: PortfolioContent; re
       if(target){event.preventDefault();target.scrollIntoView({behavior:motion&&!matchMedia("(prefers-reduced-motion: reduce)").matches?"smooth":"instant"});}
     }
   }}>
+    <ArsenalIntro name={content.name} auto={!!portfolioKey} replay={introReplay} motion={motion} />
     <header className={styles.nav}>
       <a href="#arsenal-top" className={styles.wordmark}><span aria-hidden="true">⌖</span>{initials(content.name)}<small> / ARSENAL</small></a>
       <nav aria-label="Portfolio navigation"><a href="#arsenal-projects">Work <sup>{String(content.projects.length).padStart(2,"0")}</sup></a><a href="#arsenal-about">About</a><a href="#arsenal-contact">Contact ↗</a></nav>
-      <div className={styles.utilities}><button type="button" aria-pressed={sound} disabled={!enhanced} onClick={()=>setSound(value=>!value)}>{sound?"Sound on":"Sound off"}</button><button type="button" aria-pressed={!motion} disabled={!enhanced} onClick={()=>setMotion(value=>!value)}>{motion?"Pause motion":"Resume motion"}</button></div>
+      <div className={styles.utilities}><button type="button" disabled={!enhanced} onClick={()=>setIntroReplay(value=>value+1)}>Replay intro</button><button type="button" aria-pressed={sound} disabled={!enhanced} onClick={()=>setSound(value=>!value)}>{sound?"Sound on":"Sound off"}</button><button type="button" aria-pressed={!motion} disabled={!enhanced} onClick={()=>setMotion(value=>!value)}>{motion?"Pause motion":"Resume motion"}</button></div>
     </header>
     <section className={styles.hero} id="arsenal-top" aria-labelledby="arsenal-name">
       <div className={styles.heroIntro}><p className={styles.eyebrow}><span/> INDEPENDENT THINKING. PRECISE EXECUTION.</p><p className={styles.headline}>{content.headline || "Ideas engineered to make an impact."}</p></div>
@@ -61,7 +64,7 @@ export function Arsenal({ content, resumeHref }: { content: PortfolioContent; re
           <div><span className={styles.eyebrow}>INTERACTIVE OBJECT / 001</span><p>Precision starts with curiosity.</p></div>
           <button type="button" className={styles.fire} onClick={fire} disabled={firing || !enhanced}><span aria-hidden="true">⌖</span>{!enhanced?"Schematic view":firing?"Recharging":"Fire a reveal"}<span aria-hidden="true">↗</span></button>
         </div>
-        <p className={styles.instructions}>{enhanced?"Move to inspect. Fire to cycle project highlights. Sound is off by default.":"Schematic view. Explore the projects below."}</p>
+        <p className={styles.instructions}>{enhanced?"Drag the model to rotate 360°. Arrow keys rotate; Home resets. On touch screens, drag the model to inspect and swipe outside it to scroll. Sound is off by default.":"Schematic view. Explore the projects below."}</p>
         <div className={styles.reveal} key={shot} data-fired={shot>0 || undefined}>
           <span className={styles.revealMarker} aria-hidden="true"/>
           <div><span className={styles.eyebrow}>{shot?"TARGET ACQUIRED":"FIRST IN THE CHAMBER"}</span><p role="status" aria-live="polite">{featured?.title || "Your next collaboration"}</p></div>

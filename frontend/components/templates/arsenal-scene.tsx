@@ -8,6 +8,7 @@ export function ArsenalScene({ shot, motion }: { shot: number; motion: boolean }
   const canvas = useRef<HTMLCanvasElement>(null);
   const lastShot = useRef(-10000);
   const moving = useRef(motion);
+  const resetView = useRef<() => void>(() => {});
   const [ready, setReady] = useState(false);
   useEffect(() => { moving.current = motion; }, [motion]);
   useEffect(() => { if (shot) lastShot.current = performance.now(); }, [shot]);
@@ -21,7 +22,10 @@ export function ArsenalScene({ shot, motion }: { shot: number; motion: boolean }
     let program: WebGLProgram | null = null;
     let frame = 0, observer: ResizeObserver | undefined, visibility: IntersectionObserver | undefined, paletteObserver: MutationObserver | undefined;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
-    let visible = true, lost = false, dirty = true, lastActive = true, previous = 0, width = 1, height = 1, pointerX = 0, pointerY = 0, scroll = 0;
+    let visible = true, lost = false, dirty = true, lastActive = true, previous = 0, width = 1, height = 1;
+    const startYaw = Math.atan2(4.2, 10.1), startPitch = Math.atan2(2.9, Math.hypot(4.2, 10.1));
+    let yaw = startYaw, pitch = startPitch;
+    let drag: { id: number; x: number; y: number } | null = null;
     const began = performance.now();
     let palette = { accent: [1,.415,.165], metal: [.294,.325,.349], dark: [.125,.149,.165], page: [.043,.055,.063] };
     function refreshPalette() {
@@ -46,12 +50,39 @@ export function ArsenalScene({ shot, motion }: { shot: number; motion: boolean }
       width = Math.max(1, Math.round(box.width*dpr));height = Math.max(1,Math.round(box.height*dpr));
       element!.width=width;element!.height=height;dirty=true;
     }
-    function pointer(event: PointerEvent) {
-      if(event.pointerType!=="mouse")return;
-      const box=element!.getBoundingClientRect();pointerX=(event.clientX-box.left)/box.width-.5;pointerY=(event.clientY-box.top)/box.height-.5;
+    function reset() { yaw=startYaw;pitch=startPitch;dirty=true; }
+    resetView.current=reset;
+    function pointerDown(event: PointerEvent) {
+      if(lost||event.button!==0||!event.isPrimary)return;
+      event.preventDefault();
+      drag={id:event.pointerId,x:event.clientX,y:event.clientY};
+      element!.setAttribute("data-dragging","true");
+      element!.focus({preventScroll:true});
+      try{element!.setPointerCapture(event.pointerId);}catch{ /* Older browsers can still drag within the canvas. */ }
     }
-    function leave() { pointerX=0;pointerY=0; }
-    function onScroll() { scroll=Math.max(-1,Math.min(1,-element!.getBoundingClientRect().top/innerHeight)); }
+    function pointerMove(event: PointerEvent) {
+      if(!drag||drag.id!==event.pointerId||lost)return;
+      event.preventDefault();
+      yaw=(yaw-(event.clientX-drag.x)*.008)%(Math.PI*2);
+      pitch=Math.max(-1.2,Math.min(1.35,pitch+(event.clientY-drag.y)*.008));
+      drag.x=event.clientX;drag.y=event.clientY;dirty=true;
+    }
+    function pointerEnd(event: PointerEvent) {
+      if(!drag||drag.id!==event.pointerId)return;
+      drag=null;element!.removeAttribute("data-dragging");
+      if(element!.hasPointerCapture(event.pointerId))element!.releasePointerCapture(event.pointerId);
+    }
+    function keydown(event: KeyboardEvent) {
+      if(lost)return;
+      if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home"].includes(event.key))return;
+      event.preventDefault();
+      if(event.key==="Home"){reset();return;}
+      if(event.key==="ArrowLeft")yaw+=.15;
+      if(event.key==="ArrowRight")yaw-=.15;
+      if(event.key==="ArrowUp")pitch=Math.min(1.35,pitch+.12);
+      if(event.key==="ArrowDown")pitch=Math.max(-1.2,pitch-.12);
+      yaw%=Math.PI*2;dirty=true;
+    }
     function contextLost(event: Event) { event.preventDefault();lost=true;setReady(false); }
     try {
       program=gl.createProgram();if(!program)throw Error("WebGL unavailable");
@@ -77,9 +108,9 @@ export function ArsenalScene({ shot, motion }: { shot: number; motion: boolean }
         const assembly=intro*intro;
         const seconds=(time-lastShot.current)/1000;
         const recoil=active&&seconds>=0&&seconds<.6?Math.sin(Math.min(1,seconds/.08)*Math.PI/2)*Math.exp(-seconds*7)*.5:0;
-        const yaw=active?pointerX*.48+scroll*.3:0;
         const zoom=Math.min(1.05,1.45/(width/height));
-        const eye=[(4.2+Math.sin(yaw)*4)*zoom,(2.9+(active?pointerY*.8:0))*zoom,(10.5-Math.cos(yaw)*.4)*zoom];
+        const radius=Math.hypot(4.2,2.9,10.1)*zoom;
+        const eye=[Math.sin(yaw)*Math.cos(pitch)*radius,Math.sin(pitch)*radius,Math.cos(yaw)*Math.cos(pitch)*radius];
         gl!.uniformMatrix4fv(locations.camera,false,multiply(perspective(width/height),lookAt(eye,[0,.1,0])));
         gl!.uniform3fv(locations.eye,eye);
         gl!.uniform1f(locations.power,active?.35+Math.sin(time*.002)*.2:.4);
@@ -92,7 +123,7 @@ export function ArsenalScene({ shot, motion }: { shot: number; motion: boolean }
           gl!.uniform3fv(locations.color,color);gl!.uniform1f(locations.kind,material);gl!.drawArrays(gl!.TRIANGLES,0,item.count);
         };
         // Technical floor, receiver, stock, grip, shoulder brace and layered top rail.
-        drawPart("box",0,-1.65,0,18,.025,14,palette.page,2);
+        if(eye[1]>.2)drawPart("box",0,-1.65,0,18,.025,14,palette.page,2);
         drawPart("box",-.45,.05,0,2.8,.8,.72,palette.dark,0,0,.7);
         drawPart("box",-.7,.44,0,2.05,.22,.85,palette.metal,0,0,1.2);
         drawPart("box",-.5,.61,0,3.35,.12,.35,palette.dark,0,0,1.5);
@@ -130,11 +161,13 @@ export function ArsenalScene({ shot, motion }: { shot: number; motion: boolean }
       visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;dirty=true;});visibility.observe(element);
       const theme=element.closest("[data-template-theme]");
       if(theme){paletteObserver=new MutationObserver(refreshPalette);paletteObserver.observe(theme,{attributes:true,attributeFilter:["style"]});}
-      element.addEventListener("pointermove",pointer);element.addEventListener("pointerleave",leave);element.addEventListener("webglcontextlost",contextLost);
-      addEventListener("scroll",onScroll,{passive:true});frame=requestAnimationFrame(draw);
+      element.addEventListener("pointerdown",pointerDown);element.addEventListener("pointermove",pointerMove);
+      element.addEventListener("pointerup",pointerEnd);element.addEventListener("pointercancel",pointerEnd);element.addEventListener("lostpointercapture",pointerEnd);
+      element.addEventListener("keydown",keydown);element.addEventListener("webglcontextlost",contextLost);
+      frame=requestAnimationFrame(draw);
       // The fallback is usable before hydration and if WebGL is unavailable.
-      const timer=setTimeout(()=>setReady(true),50);
-      return ()=>{clearTimeout(timer);cancelAnimationFrame(frame);observer?.disconnect();visibility?.disconnect();paletteObserver?.disconnect();element.removeEventListener("pointermove",pointer);element.removeEventListener("pointerleave",leave);element.removeEventListener("webglcontextlost",contextLost);removeEventListener("scroll",onScroll);for(const buffer of buffers)gl.deleteBuffer(buffer);for(const shader of shaders)gl.deleteShader(shader);if(program)gl.deleteProgram(program);};
+      const timer=setTimeout(()=>{if(!lost)setReady(true);},50);
+      return ()=>{clearTimeout(timer);cancelAnimationFrame(frame);observer?.disconnect();visibility?.disconnect();paletteObserver?.disconnect();element.removeEventListener("pointerdown",pointerDown);element.removeEventListener("pointermove",pointerMove);element.removeEventListener("pointerup",pointerEnd);element.removeEventListener("pointercancel",pointerEnd);element.removeEventListener("lostpointercapture",pointerEnd);element.removeEventListener("keydown",keydown);element.removeEventListener("webglcontextlost",contextLost);resetView.current=()=>{};if(drag&&element.hasPointerCapture(drag.id))element.releasePointerCapture(drag.id);element.removeAttribute("data-dragging");for(const buffer of buffers)gl.deleteBuffer(buffer);for(const shader of shaders)gl.deleteShader(shader);if(program)gl.deleteProgram(program);};
     }catch{
       cancelAnimationFrame(frame);observer?.disconnect();visibility?.disconnect();paletteObserver?.disconnect();for(const buffer of buffers)gl.deleteBuffer(buffer);for(const shader of shaders)gl.deleteShader(shader);if(program)gl.deleteProgram(program);
       // Keep the illustrated fallback and the portfolio fully usable.
@@ -142,7 +175,8 @@ export function ArsenalScene({ shot, motion }: { shot: number; motion: boolean }
   }, []);
   return <div className={styles.scene} data-ready={ready || undefined}>
     <svg className={styles.fallback} viewBox="0 0 900 360" aria-hidden="true"><g transform="translate(100 85) rotate(-7 350 90)"><path d="M40 95H220V57H470V80H690V140H470V163H285L265 230H225L240 160H200V129H40Z" fill="var(--metal-dark)" stroke="var(--metal)" strokeWidth="3"/><path d="M245 67H460M490 102H670M490 124H670" stroke="var(--accent)" strokeWidth="6"/><path d="M28 75V150M490 74V145M525 74V145M560 74V145M595 74V145M630 74V145" stroke="var(--metal)" strokeWidth="10"/><circle cx="700" cy="110" r="32" fill="none" stroke="var(--accent)" strokeWidth="4"/><path d="M210 47H480M300 20H360V47" fill="none" stroke="var(--metal)" strokeWidth="12"/></g></svg>
-    <canvas ref={canvas} className={styles.canvas} aria-label={ready?"Interactive 3D energy driver. Move your pointer to inspect it.":"Energy driver schematic illustration."} role="img" data-color-keys="ff6a2a,4b5359,20262a,0b0e10" />
-    <div className={styles.sceneReadout} aria-hidden="true"><span>01 / ENERGY DRIVER</span><span>{ready ? "LIVE 3D VIEW" : "SCHEMATIC VIEW"}</span></div>
+    <canvas ref={canvas} className={styles.canvas} aria-label={ready?"Interactive 3D energy driver. Drag to rotate 360 degrees, or use the arrow keys. Press Home to reset.":"Energy driver schematic illustration."} role="img" tabIndex={ready?0:-1} data-color-keys="ff6a2a,4b5359,20262a,0b0e10" />
+    <div className={styles.sceneReadout} aria-hidden="true"><span>01 / ENERGY DRIVER</span><span>{ready ? "DRAG TO ROTATE / 360°" : "SCHEMATIC VIEW"}</span></div>
+    <button className={styles.resetView} type="button" disabled={!ready} onClick={()=>resetView.current()}>Reset view ↺</button>
   </div>;
 }
