@@ -35,6 +35,8 @@ export type ProfileContent = {
 export type ProfileDetails = { content: ProfileContent; email: string; google_connected: boolean; resume_id: string | null };
 
 export type PortfolioContent = ProfileContent & {
+  /** Original color hex (without #) to override, grouped by template. Empty means original colors. */
+  colors?: import("./template-colors").TemplateColors;
   template_id: string;
   trainer_contact_email?: string | null;
   trainer_character?: "scout" | "ranger" | "researcher" | "navigator" | "all";

@@ -138,8 +138,10 @@ def test_export_rewrites_assets_and_strips_scripts(monkeypatch):
       <link rel="stylesheet" href="/_next/static/chunks/theme.css">
       <script>window.internal = true</script>
       <div data-portfolio-export="{version.isoformat()}">
+        <div data-template-theme="editorial" style="display:contents;--pf-color-c-1b1a17:#336699">
         <main><h1>Alex &amp; Jamie</h1><img src="/media/{key}"><script>bad()</script>
         <a href="/p/alex/resume">Download résumé</a></main>
+        </div>
       </div>
     """
     assets = {
@@ -152,6 +154,7 @@ def test_export_rewrites_assets_and_strips_scripts(monkeypatch):
     files = export_files("alex", 1, content(avatar=f"/media/{key}"), version)
     assert b"<script" not in files["index.html"]
     assert b"Alex &amp; Jamie" in files["index.html"]
+    assert b"--pf-color-c-1b1a17:#336699" in files["index.html"]
     assert b'http://localhost:3000/p/alex/resume' in files["index.html"]
     assert b"/assets/theme/media/font.woff2" in files["assets/theme/chunks/theme.css"]
     assert files["assets/theme/media/font.woff2"] == b"font"

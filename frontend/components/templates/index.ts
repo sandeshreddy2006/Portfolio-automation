@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import { createElement, type ComponentType } from "react";
 import type { PortfolioContent } from "@/lib/portfolio";
 import { Aurora } from "./aurora";
 import { AstralNexus } from "./astral-nexus";
@@ -12,6 +12,7 @@ import { templateInfo, type TemplateInfo } from "./meta";
 import { Storefront } from "./storefront";
 import { TrainerJournal } from "./trainer-journal";
 import { Terminal } from "./terminal";
+import { ColorTheme } from "./color-theme";
 
 export type TemplateMeta = TemplateInfo & {
   Component: ComponentType<{ content: PortfolioContent; resumeHref?: string; portfolioKey?: string }>;
@@ -31,10 +32,15 @@ const components: Record<string, TemplateMeta["Component"]> = {
   "trainer-journal": TrainerJournal,
 };
 
-const allTemplates: TemplateMeta[] = templateInfo.map((info) => ({
-  ...info,
-  Component: components[info.id],
-}));
+const allTemplates: TemplateMeta[] = templateInfo.map((info) => {
+  const Component = components[info.id];
+  return {
+    ...info,
+    Component: function ThemedTemplate(props) {
+      return createElement(ColorTheme, { content: props.content }, createElement(Component, props));
+    },
+  };
+});
 
 export const templates = allTemplates.filter((template) => !template.adminOnly);
 

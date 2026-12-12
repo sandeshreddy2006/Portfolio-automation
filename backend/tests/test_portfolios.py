@@ -34,6 +34,29 @@ def test_unknown_template_is_rejected(client):
     assert create(owner, template_id="not-real").status_code == 422
 
 
+def test_colors_follow_draft_publish_and_reset(client):
+    owner = login_as(make_user())
+    colors = {"editorial": {"f6f1e7": "#123456"}, "terminal": {"7ee787": "#ABCDEF"}}
+    assert create(owner, colors=colors).status_code == 201
+    assert owner.get("/api/portfolios/alex").json()["draft_content"]["colors"] == colors
+    assert owner.post("/api/portfolios/alex/publish").status_code == 200
+    assert client.get("/api/public/alex").json()["published_content"]["colors"] == colors
+    detail = owner.get("/api/portfolios/alex").json()
+    draft = detail["draft_content"]
+    draft["colors"] = {}
+    assert owner.put("/api/portfolios/alex", json={"draft_content": draft, "base_revision": detail["revision"]}).status_code == 200
+    assert client.get("/api/public/alex").json()["published_content"]["colors"] == colors
+    assert owner.post("/api/portfolios/alex/publish").status_code == 200
+    assert client.get("/api/public/alex").json()["published_content"]["colors"] == {}
+
+
+def test_colors_reject_css_injection_and_keep_original_defaults(client):
+    owner = login_as(make_user())
+    assert create(owner).json()["draft_content"]["colors"] == {}
+    for key, value in [("bad;}", "#123456"), ("ffffff", "red; background:url(https://example.com)"), ("ffffff", "#12345g")]:
+        assert create(owner, slug="bad-colors", colors={"editorial": {key: value}}).status_code == 422
+
+
 def test_astral_nexus_can_be_created_and_published(client):
     owner = login_as(make_user())
     assert create(owner, template_id="astral-nexus", trainer_contact_email="hello@example.com").status_code == 201

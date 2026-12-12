@@ -62,6 +62,9 @@ class ProfileContent(BaseModel):
 
 
 ResumeId = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")]
+ColorKey = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{6}$")]
+HexColor = Annotated[str, StringConstraints(pattern=r"^#[0-9a-fA-F]{6}$")]
+TemplatePalette = Annotated[dict[ColorKey, HexColor], Field(max_length=256)]
 
 
 class ProfileDetails(BaseModel):
@@ -72,6 +75,7 @@ class ProfileDetails(BaseModel):
 
 
 class PortfolioContent(ProfileContent):
+    colors: dict[Slug, TemplatePalette] = Field(default_factory=dict, max_length=16)
     template_id: Slug
     trainer_contact_email: EmailStr | None = None
     trainer_character: Literal["scout", "ranger", "researcher", "navigator", "all"] = "scout"

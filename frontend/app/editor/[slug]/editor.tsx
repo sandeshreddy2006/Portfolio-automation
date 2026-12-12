@@ -15,6 +15,8 @@ import ResumeImport from "./resume-import";
 import { useAccount } from "../../auth/use-account";
 import BulletField from "../bullet-field";
 import PortfolioFields from "./portfolio-fields";
+import ColorEditor, { type ColorSelection } from "../color-editor";
+import { templateColorCatalog } from "@/lib/template-color-catalog";
 import { applyResumeDetails, fillUsingProfile, prepareProfile } from "@/lib/profile";
 import styles from "../../studio.module.css";
 
@@ -50,6 +52,8 @@ export default function Editor({ slug }: { slug: string }) {
   const [device, setDevice] = useState<Device>("desktop");
   const [tab, setTab] = useState<"edit" | "preview">("edit");
   const [frameReady, setFrameReady] = useState(false);
+  const [selectColors, setSelectColors] = useState(false);
+  const [colorSelection, setColorSelection] = useState<ColorSelection | null>(null);
   const [copied, setCopied] = useState(false);
   const [conflict, setConflict] = useState(false);
   const [profileDetails, setProfileDetails] = useState<ProfileDetails>();
@@ -103,6 +107,12 @@ export default function Editor({ slug }: { slug: string }) {
       if (event.origin === window.location.origin && event.source === frame.current?.contentWindow && event.data?.type === "preview-ready") {
         setFrameReady(true);
       }
+      if (event.origin === window.location.origin && event.source === frame.current?.contentWindow && event.data?.type === "portfolio-color-selected") {
+        const { template, keys, label } = event.data;
+        if (typeof template === "string" && Array.isArray(keys) && typeof label === "string") {
+          setColorSelection({ keys: keys.filter((key): key is string => typeof key === "string" && (templateColorCatalog[template] ?? []).includes(key)), label: label.slice(0, 100) });
+        }
+      }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
@@ -110,8 +120,8 @@ export default function Editor({ slug }: { slug: string }) {
 
   useEffect(() => {
     if (!frameReady || !content) return;
-    frame.current?.contentWindow?.postMessage({ type: "portfolio-preview", content: forPreview(content) }, window.location.origin);
-  }, [content, frameReady, load]);
+    frame.current?.contentWindow?.postMessage({ type: "portfolio-preview", content: forPreview(content), selectColors }, window.location.origin);
+  }, [content, frameReady, load, selectColors]);
 
   function update(patch: Partial<PortfolioContent>) {
     setContent((current) => (current ? { ...current, ...patch } : current));
@@ -260,7 +270,7 @@ export default function Editor({ slug }: { slug: string }) {
       <div className={styles.split}>
         <form className={styles.form} onSubmit={(event) => { event.preventDefault(); run("save"); }}>
           <nav className={styles.sectionNav} aria-label="Jump to a section">
-            {[["design", "Design"], ["about", "About you"], ["projects", "Projects"], ["experience", "Experience"], ["credentials", "Credentials"], ["links", "Links"], ["visibility", "Publish settings"], ["hosting", "Hosting"]].map(([id, label]) => (
+            {[["design", "Design"], ["colors", "Colors"], ["about", "About you"], ["projects", "Projects"], ["experience", "Experience"], ["credentials", "Credentials"], ["links", "Links"], ["visibility", "Publish settings"], ["hosting", "Hosting"]].map(([id, label]) => (
               <a key={id} href={`#sec-${id}`}>{label}</a>
             ))}
           </nav>
@@ -285,7 +295,7 @@ export default function Editor({ slug }: { slug: string }) {
               {templateInfo.filter((entry) => !entry.adminOnly || isAdmin).map((template) => (
                 <label key={template.id} className={content.template_id === template.id ? styles.templateActive : undefined}>
                   <input type="radio" name="template" value={template.id} checked={content.template_id === template.id}
-                    onChange={() => update({ template_id: template.id })} />
+                    onChange={() => { update({ template_id: template.id }); setColorSelection(null); }} />
                   <span className={styles.swatches} aria-hidden="true">
                     {template.swatches.map((color) => <i key={color} style={{ background: color }} />)}
                   </span>
@@ -295,6 +305,8 @@ export default function Editor({ slug }: { slug: string }) {
             </div>
           </section>
 
+          <ColorEditor key={content.template_id} template={content.template_id} colors={content.colors} enabled={selectColors} selection={colorSelection} disabled={busy !== ""}
+            onToggle={() => setSelectColors(value => !value)} onClearSelection={() => setColorSelection(null)} onChange={(colors) => update({ colors })} />
           <section id="sec-about" className={styles.group}>
             <h2>About you</h2>
             <ImageField label="Profile photo" kind="avatar" template={content.template_id} value={content.avatar}

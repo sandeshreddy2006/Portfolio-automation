@@ -187,7 +187,7 @@ export function TrainerJournal({ content, resumeHref, portfolioKey }: {
               <div aria-hidden="true" className={styles.plaza} />
               {treePositions.filter(([x, y]) => !published || x !== 8 || y !== 4).map(([x, y]) => <span key={`${x}-${y}`} aria-hidden="true" className={styles.tree} style={mapPoint(x, y)} />)}
               {entries.map(({ game, title, color, position: [x, y] }) => (
-                <button type="button" key={game} className={styles.building} data-game={game} style={{ ...mapPoint(x, y), "--roof": color } as CSSProperties}
+                <button type="button" key={game} className={styles.building} data-game={game} style={{ ...mapPoint(x, y), "--roof": `var(--pf-color-c-${color.slice(1)}, ${color})` } as CSSProperties}
                   aria-label={`Enter ${title}`} onClick={() => visit(game)}>
                   <span className={styles.house} aria-hidden="true"><i /><i /><b /></span><span>{title}</span>
                 </button>

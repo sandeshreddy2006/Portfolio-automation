@@ -1,18 +1,18 @@
 .root {
-  --grass: #5fb04a;
-  --grass-dark: #3f8a33;
-  --dirt: #7a5230;
-  --dirt-dark: #5b3b21;
-  --stone: #c6c6c6;
-  --stone-light: #f2f2f2;
-  --stone-dark: #6d6d6d;
-  --ink: #1d1d1d;
+  --grass: var(--pf-color-c-5fb04a, #5fb04a);
+  --grass-dark: var(--pf-color-c-3f8a33, #3f8a33);
+  --dirt: var(--pf-color-c-7a5230, #7a5230);
+  --dirt-dark: var(--pf-color-c-5b3b21, #5b3b21);
+  --stone: var(--pf-color-c-c6c6c6, #c6c6c6);
+  --stone-light: var(--pf-color-c-f2f2f2, #f2f2f2);
+  --stone-dark: var(--pf-color-c-6d6d6d, #6d6d6d);
+  --ink: var(--pf-color-c-1d1d1d, #1d1d1d);
   position: relative;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   overflow: hidden;
-  background: linear-gradient(#5aaee8, #9fd6f7 70%);
+  background: linear-gradient(var(--pf-color-c-5aaee8, #5aaee8), var(--pf-color-c-9fd6f7, #9fd6f7) 70%);
   color: var(--ink);
   font-family: var(--bk-body), ui-monospace, monospace;
   font-size: 22px;
@@ -20,49 +20,49 @@
 }
 
 .root a { color: inherit; }
-.root a:focus-visible { outline: 4px solid #ffd83a; outline-offset: 2px; }
+.root a:focus-visible { outline: 4px solid var(--pf-color-c-ffd83a, #ffd83a); outline-offset: 2px; }
 .root h1, .root h2, .root h3 { font-family: var(--bk-pixel), monospace; font-weight: 400; }
 
 .sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.cloud { position: absolute; display: block; width: 40px; height: 40px; background: #fff; opacity: .9; box-shadow: 40px 0 #fff, 80px 0 #fff, 120px 0 #fff, 20px -40px #fff, 60px -40px #fff, 100px -40px #fff; animation: drift 70s linear infinite; }
-/* Clouds stay in the top band, above the title, so they never sit behind white text. */
+.cloud { position: absolute; display: block; width: 40px; height: 40px; background: var(--pf-color-c-ffffff, #ffffff); opacity: .9; box-shadow: 40px 0 var(--pf-color-c-ffffff, #ffffff), 80px 0 var(--pf-color-c-ffffff, #ffffff), 120px 0 var(--pf-color-c-ffffff, #ffffff), 20px -40px var(--pf-color-c-ffffff, #ffffff), 60px -40px var(--pf-color-c-ffffff, #ffffff), 100px -40px var(--pf-color-c-ffffff, #ffffff); animation: drift 70s linear infinite; }
+/* Clouds stay in the top band, above the title, so they never sit behind var(--pf-color-c-ffffff, #ffffff) text. */
 .cloud:nth-child(1) { top: 36px; left: -200px; }
 .cloud:nth-child(2) { top: 62px; left: -200px; transform: scale(.6); animation-duration: 95s; animation-delay: -40s; }
 .cloud:nth-child(3) { top: 28px; left: -200px; transform: scale(.45); animation-duration: 120s; animation-delay: -80s; }
 @keyframes drift { to { translate: calc(100vw + 400px) 0; } }
 
 .hero { position: relative; z-index: 1; padding: clamp(40px, 8vw, 96px) clamp(16px, 4vw, 40px) clamp(36px, 6vw, 72px); text-align: center; }
-.welcome { margin: 0; font-size: clamp(20px, 2.6vw, 28px); color: #0b3050; text-shadow: 2px 2px 0 #ffffff80; }
-.hero h1 { margin: 20px 0 0; font-size: clamp(26px, 6.4vw, 68px); line-height: 1.25; color: #fff; text-shadow: 4px 4px 0 #3a3a3a; overflow-wrap: anywhere; }
-.tooltip { display: inline-block; max-width: 40ch; margin: 28px 0 0; padding: 10px 18px; border: 4px solid #2a0a5e; background: #12001e; box-shadow: inset 0 0 0 2px #3b0f7a; color: #fff; font-size: clamp(20px, 2.4vw, 26px); }
+.welcome { margin: 0; font-size: clamp(20px, 2.6vw, 28px); color: var(--pf-color-c-0b3050, #0b3050); text-shadow: 2px 2px 0 color-mix(in srgb, var(--pf-color-c-ffffff, #ffffff) 50.196078%, transparent); }
+.hero h1 { margin: 20px 0 0; font-size: clamp(26px, 6.4vw, 68px); line-height: 1.25; color: var(--pf-color-c-ffffff, #ffffff); text-shadow: 4px 4px 0 var(--pf-color-c-3a3a3a, #3a3a3a); overflow-wrap: anywhere; }
+.tooltip { display: inline-block; max-width: 40ch; margin: 28px 0 0; padding: 10px 18px; border: 4px solid var(--pf-color-c-2a0a5e, #2a0a5e); background: var(--pf-color-c-12001e, #12001e); box-shadow: inset 0 0 0 2px var(--pf-color-c-3b0f7a, #3b0f7a); color: var(--pf-color-c-ffffff, #ffffff); font-size: clamp(20px, 2.4vw, 26px); }
 
-.ground { position: relative; z-index: 1; flex: 1; border-top: 28px solid var(--grass); background: repeating-linear-gradient(90deg, #00000010 0 32px, transparent 32px 64px), var(--dirt); box-shadow: inset 0 14px 0 var(--grass-dark); min-height: 50vh; }
+.ground { position: relative; z-index: 1; flex: 1; border-top: 28px solid var(--grass); background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--pf-color-c-000000, #000000) 6.274510%, transparent) 0 32px, transparent 32px 64px), var(--dirt); box-shadow: inset 0 14px 0 var(--grass-dark); min-height: 50vh; }
 .inner { display: grid; gap: clamp(28px, 4vw, 48px); max-width: 1000px; margin-inline: auto; padding: clamp(28px, 5vw, 56px) clamp(14px, 4vw, 32px) 72px; }
 
 .panel { position: relative; padding: clamp(16px, 2.6vw, 28px); background: var(--stone); color: var(--ink); box-shadow: inset 4px 4px 0 var(--stone-light), inset -4px -4px 0 var(--stone-dark), 0 0 0 4px var(--ink); }
-.panel h2 { margin: 0 0 14px; font-size: 14px; color: #3a3a3a; }
+.panel h2 { margin: 0 0 14px; font-size: 14px; color: var(--pf-color-c-3a3a3a, #3a3a3a); }
 .panel p { margin: 0; line-height: 1.35; }
 .panel p + p { margin-top: .7em; }
 
-.heading { margin: 0 0 18px; font-size: clamp(14px, 2vw, 18px); color: #fff; text-shadow: 3px 3px 0 #2b1a0b; }
+.heading { margin: 0 0 18px; font-size: clamp(14px, 2vw, 18px); color: var(--pf-color-c-ffffff, #ffffff); text-shadow: 3px 3px 0 var(--pf-color-c-2b1a0b, #2b1a0b); }
 
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin: 0; padding: 0; list-style: none; }
 .grid li { display: flex; gap: 16px; align-items: flex-start; }
-.grid h3 { margin: 4px 0 10px; font-size: clamp(12px, 1.5vw, 15px); line-height: 1.5; color: #2a0a5e; overflow-wrap: anywhere; }
-.grid a { display: inline-block; margin-top: 10px; padding: 2px 10px; background: var(--grass); color: #fff; text-decoration: none; box-shadow: inset -3px -3px 0 var(--grass-dark), inset 3px 3px 0 #8be06f, 0 0 0 3px var(--ink); text-shadow: 2px 2px 0 #1d4a18; }
-.grid a:hover { background: #6cc656; }
+.grid h3 { margin: 4px 0 10px; font-size: clamp(12px, 1.5vw, 15px); line-height: 1.5; color: var(--pf-color-c-2a0a5e, #2a0a5e); overflow-wrap: anywhere; }
+.grid a { display: inline-block; margin-top: 10px; padding: 2px 10px; background: var(--grass); color: var(--pf-color-c-ffffff, #ffffff); text-decoration: none; box-shadow: inset -3px -3px 0 var(--grass-dark), inset 3px 3px 0 var(--pf-color-c-8be06f, #8be06f), 0 0 0 3px var(--ink); text-shadow: 2px 2px 0 var(--pf-color-c-1d4a18, #1d4a18); }
+.grid a:hover { background: var(--pf-color-c-6cc656, #6cc656); }
 
-.block { flex: none; width: 52px; height: 52px; box-shadow: inset 4px 4px 0 #ffffff50, inset -4px -4px 0 #00000045, 0 0 0 3px var(--ink); }
-.block0 { background: linear-gradient(var(--grass) 0 32%, #8b5a2b 32%); }
-.block1 { background: linear-gradient(135deg, #8d8d8d 25%, #7a7a7a 25% 50%, #9a9a9a 50% 75%, #707070 75%); }
-.block2 { background: linear-gradient(135deg, #4de6d6 25%, #28b9ad 25% 50%, #7af5e8 50% 75%, #1f9c91 75%); }
-.block3 { background: linear-gradient(135deg, #ffd83a 25%, #e6b81f 25% 50%, #ffe770 50% 75%, #c89a10 75%); }
-.block4 { background: linear-gradient(135deg, #d63a2e 25%, #a82219 25% 50%, #ef5a4d 50% 75%, #861610 75%); }
-.block5 { background: linear-gradient(135deg, #6b4a2b 25%, #805a36 25% 50%, #5a3d22 50% 75%, #7a5230 75%); }
+.block { flex: none; width: 52px; height: 52px; box-shadow: inset 4px 4px 0 color-mix(in srgb, var(--pf-color-c-ffffff, #ffffff) 31.372549%, transparent), inset -4px -4px 0 color-mix(in srgb, var(--pf-color-c-000000, #000000) 27.058824%, transparent), 0 0 0 3px var(--ink); }
+.block0 { background: linear-gradient(var(--grass) 0 32%, var(--pf-color-c-8b5a2b, #8b5a2b) 32%); }
+.block1 { background: linear-gradient(135deg, var(--pf-color-c-8d8d8d, #8d8d8d) 25%, var(--pf-color-c-7a7a7a, #7a7a7a) 25% 50%, var(--pf-color-c-9a9a9a, #9a9a9a) 50% 75%, var(--pf-color-c-707070, #707070) 75%); }
+.block2 { background: linear-gradient(135deg, var(--pf-color-c-4de6d6, #4de6d6) 25%, var(--pf-color-c-28b9ad, #28b9ad) 25% 50%, var(--pf-color-c-7af5e8, #7af5e8) 50% 75%, var(--pf-color-c-1f9c91, #1f9c91) 75%); }
+.block3 { background: linear-gradient(135deg, var(--pf-color-c-ffd83a, #ffd83a) 25%, var(--pf-color-c-e6b81f, #e6b81f) 25% 50%, var(--pf-color-c-ffe770, #ffe770) 50% 75%, var(--pf-color-c-c89a10, #c89a10) 75%); }
+.block4 { background: linear-gradient(135deg, var(--pf-color-c-d63a2e, #d63a2e) 25%, var(--pf-color-c-a82219, #a82219) 25% 50%, var(--pf-color-c-ef5a4d, #ef5a4d) 50% 75%, var(--pf-color-c-861610, #861610) 75%); }
+.block5 { background: linear-gradient(135deg, var(--pf-color-c-6b4a2b, #6b4a2b) 25%, var(--pf-color-c-805a36, #805a36) 25% 50%, var(--pf-color-c-5a3d22, #5a3d22) 50% 75%, var(--pf-color-c-7a5230, #7a5230) 75%); }
 
-.hotbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 12px; list-style: none; background: #2b2b2b; box-shadow: inset 3px 3px 0 #555, inset -3px -3px 0 #111, 0 0 0 4px var(--ink); }
-.hotbar a, .hotbar span { display: block; min-width: 88px; padding: 12px 18px; background: #8b8b8b; color: #fff; text-align: center; text-decoration: none; text-shadow: 2px 2px 0 #3a3a3a; box-shadow: inset 4px 4px 0 #c6c6c6, inset -4px -4px 0 #555, 0 0 0 3px #111; }
-.hotbar a:hover { background: #a0a0a0; box-shadow: inset 4px 4px 0 #fff, inset -4px -4px 0 #555, 0 0 0 3px #fff; }
+.hotbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 12px; list-style: none; background: var(--pf-color-c-2b2b2b, #2b2b2b); box-shadow: inset 3px 3px 0 var(--pf-color-c-555555, #555555), inset -3px -3px 0 var(--pf-color-c-111111, #111111), 0 0 0 4px var(--ink); }
+.hotbar a, .hotbar span { display: block; min-width: 88px; padding: 12px 18px; background: var(--pf-color-c-8b8b8b, #8b8b8b); color: var(--pf-color-c-ffffff, #ffffff); text-align: center; text-decoration: none; text-shadow: 2px 2px 0 var(--pf-color-c-3a3a3a, #3a3a3a); box-shadow: inset 4px 4px 0 var(--pf-color-c-c6c6c6, #c6c6c6), inset -4px -4px 0 var(--pf-color-c-555555, #555555), 0 0 0 3px var(--pf-color-c-111111, #111111); }
+.hotbar a:hover { background: var(--pf-color-c-a0a0a0, #a0a0a0); box-shadow: inset 4px 4px 0 var(--pf-color-c-ffffff, #ffffff), inset -4px -4px 0 var(--pf-color-c-555555, #555555), 0 0 0 3px var(--pf-color-c-ffffff, #ffffff); }
 
 @media (max-width: 720px) {
   .root { font-size: 20px; }
@@ -76,12 +76,12 @@
   .cloud:nth-child(3) { left: 78%; }
 }
 
-.avatar { display: block; width: 104px; height: 104px; margin: 0 auto 20px; object-fit: cover; box-shadow: inset 4px 4px 0 #ffffff50, 0 0 0 4px var(--ink); }
+.avatar { display: block; width: 104px; height: 104px; margin: 0 auto 20px; object-fit: cover; box-shadow: inset 4px 4px 0 color-mix(in srgb, var(--pf-color-c-ffffff, #ffffff) 31.372549%, transparent), 0 0 0 4px var(--ink); }
 .thumb { flex: none; width: 96px; height: 96px; object-fit: cover; box-shadow: 0 0 0 3px var(--ink); }
 
 .hotbar a:active {
-  background: #707070;
-  box-shadow: inset 4px 4px 0 #555, inset -4px -4px 0 #c6c6c6, 0 0 0 3px #111;
+  background: var(--pf-color-c-707070, #707070);
+  box-shadow: inset 4px 4px 0 var(--pf-color-c-555555, #555555), inset -4px -4px 0 var(--pf-color-c-c6c6c6, #c6c6c6), 0 0 0 3px var(--pf-color-c-111111, #111111);
 }
 
 @media (prefers-reduced-motion: no-preference) {

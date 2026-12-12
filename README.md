@@ -28,6 +28,25 @@ Open http://localhost:3000. `seed_dev.py` creates a **local-only** test account
 It refuses to run against PostgreSQL. With no email service configured, verification
 codes are printed in the backend terminal.
 
+## Customize portfolio colors
+
+All 11 templates support custom colors, including the admin-only Trainer Journal.
+In the editor, open **Colors**, enable **Click to select a color**, and click text,
+a button, or a background in the live preview. Choose one of the detected colors,
+then edit it with the visual color picker, a six-digit HEX value, or RGB values (0–255).
+On mobile, use the **Preview** tab to select an area, then return to **Edit**.
+
+Matching colors update together within the selected template. Use **Show all template
+colors** to browse its full palette. **Reset this color**, **Undo color change**, and
+**Restore template defaults** let you revert edits. Uploaded images retain their colors.
+Original template colors remain the default whenever no override is saved.
+
+Use **Save draft** to keep changes private, then publish to update the live portfolio.
+Each portfolio stores a separate palette for each template in its content JSON, so switching
+templates keeps earlier palettes. Published colors also apply on custom domains and are
+included in static exports to a user's Vercel account. Deploy both frontend and backend
+for this feature; no new environment variables or database columns are required.
+
 ## Tests
 
 ```bash
@@ -41,6 +60,18 @@ That turns on extra checks for simultaneous requests and for upgrading an older 
 
 There are also browser tests that click through the real screens (sign-up, publishing, images,
 two tabs, renaming, the AI helper). See `frontend/e2e/README.md`.
+
+For the color editor, run `npm run build` followed by `npm run e2e:colors` in `frontend/`.
+This starts an isolated backend fixture and frontend, checking click selection, HEX/RGB/picker
+inputs, draft/publish behavior, public rendering, reset/undo, all template defaults, and mobile
+width. It uses Chrome by default; set `E2E_BROWSER` to choose another installed browser.
+It does not contact real account, email, or hosting services.
+
+Template colors use scoped CSS variables with their original values as fallbacks.
+When adding or changing editable color variables, run
+`node scripts/template-color-catalog.mjs` from `frontend/` and commit the generated
+`lib/template-color-catalog.ts`. Palette values are validated as HEX colors by the backend
+and filtered against that catalog by the frontend.
 
 ## How the live site is connected
 

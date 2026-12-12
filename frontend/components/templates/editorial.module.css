@@ -1,9 +1,9 @@
 .root {
-  --paper: #f6f1e7;
-  --ink: #1b1a17;
-  --muted: #5a554b;
-  --rule: #d9d0bd;
-  --accent: #b3400f;
+  --paper: var(--pf-color-c-f6f1e7, #f6f1e7);
+  --ink: var(--pf-color-c-1b1a17, #1b1a17);
+  --muted: var(--pf-color-c-5a554b, #5a554b);
+  --rule: var(--pf-color-c-d9d0bd, #d9d0bd);
+  --accent: var(--pf-color-c-b3400f, #b3400f);
   min-height: 100vh;
   padding: 0 clamp(20px, 6vw, 88px) 72px;
   background: var(--paper);
