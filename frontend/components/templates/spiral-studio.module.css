@@ -27,9 +27,9 @@
 .sticky { position: relative; padding: 75px 5% 30px; }
 .eyebrow { font: 10px/1.8 monospace; letter-spacing: .12em; }
 .intro h1 { font: 700 clamp(58px,8.4vw,135px)/.96 Arial,sans-serif; letter-spacing: -.075em; margin: 42px 0 30px; position: relative; z-index: 2; transform-origin: left top; }
-.intro h1>span { display: block; font: italic normal .7em Georgia,serif; letter-spacing: -.05em; }
+.intro h1>span { display: block; font: 700 .72em/.95 Impact,"Arial Narrow",Arial,sans-serif; letter-spacing: -.025em; text-transform: uppercase; }
 .intro h1 strong { display: block; max-width: 1100px; overflow-wrap: anywhere; }
-.portrait { display: inline-flex; vertical-align: middle; width: .76em; height: .9em; margin-left: .2em; border-radius: 50% 50% 10% 10%; overflow: hidden; background: var(--accent); transform: rotate(9deg); font: inherit; }
+.portrait { display: inline-flex; vertical-align: middle; width: .76em; height: .9em; margin-left: .2em; border-radius: 3px; overflow: hidden; background: var(--accent); transform: none; font: inherit; }
 .portrait img { width: 100%; height: 100%; object-fit: cover; }
 .portrait b { color: var(--dark); margin: auto; font: bold .35em Arial,sans-serif; letter-spacing: -.07em; }
 .headline { max-width: 430px; font-size: 18px; color: var(--muted); }
@@ -59,14 +59,15 @@
 .scene[data-animated] { height: max(650px,calc(100svh - 84px)); scroll-margin-top: 84px; }
 .scene[data-animated] .sticky { height: 100%; padding-top: 65px; perspective: 1400px; overflow: hidden; }
 .scene[data-animated] .intro { position: absolute; inset: 65px 5% auto; }
-.scene[data-animated] .intro h1 { max-width: 85%; font-size: clamp(65px,8.4vw,125px); }
-.scene[data-animated] .intro .eyebrow,.scene[data-animated] .headline,.scene[data-animated] .actions { opacity: clamp(0,calc(1 - var(--spiral-progress,0)*5),1); }
+.scene[data-animated] .intro h1 { width: fit-content; max-width: 100%; font-family: Impact,"Arial Narrow",Arial,sans-serif; font-size: clamp(65px,8.4vw,125px); letter-spacing: -.035em; }
+.scene[data-animated] .cardStage { position: absolute; inset: var(--spiral-top,240px) 0 65px; overflow: clip; perspective: 1400px; }
+.scene[data-animated] .intro .eyebrow,.scene[data-animated] .headline,.scene[data-animated] .actions { opacity: var(--intro-opacity,1); }
 .scene[data-animated] .featured { position: absolute; left: 5%; right: 5%; top: var(--grid-top,160px); margin-inline: auto; }
 .scene[data-animated] .card { will-change: transform; }
-.scene[data-animated] .gridLabel { position: absolute; top: 25px; left: 5%; right: 5%; margin: 0; border: 0; opacity: clamp(0,calc((var(--spiral-progress,0) - .65)*5),1); }
+.scene[data-animated] .gridLabel { position: absolute; top: 25px; left: 5%; right: 5%; margin: 0; border: 0; opacity: var(--spiral-arrival,0); }
 .scene[data-animated] .sceneFoot { position: absolute; bottom: 30px; left: 5%; right: 5%; }
 .scene[data-animated] .scrollHint i { background: linear-gradient(to right,var(--ink) calc(var(--spiral-progress,0)*100%),var(--line) 0); }
-.scene[data-animated] .orbitLines { display: block; position: absolute; inset: 20% 10% 10%; pointer-events: none; opacity: calc(.6 - var(--spiral-progress,0)*.6); }
+.scene[data-animated] .orbitLines { display: block; position: absolute; inset: 20% 10% 10%; pointer-events: none; opacity: calc(.6 - var(--spiral-arrival,0)*.6); }
 .orbitLines span { position: absolute; inset: 15% 0; border: 1px solid var(--line); border-radius: 50%; transform: rotate(-24deg); }
 .orbitLines span:nth-child(2) { inset: 0 20%; transform: rotate(30deg); }
 .orbitLines span:nth-child(3) { inset: 0 30%; transform: rotate(60deg); }
