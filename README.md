@@ -30,7 +30,7 @@ codes are printed in the backend terminal.
 
 ## Customize portfolio colors
 
-All 15 templates support custom colors, including the admin-only Trainer Journal and Elastic Persona.
+The 15 customizable templates support custom colors, including the admin-only Trainer Journal and Elastic Persona. The additional admin-only Neon Boulevard template has a fixed personal portrait and palette, with content-only editing.
 In the editor, open **Colors**, enable **Click to select a color**, and click text,
 a button, or a background in the live preview. Choose one of the detected colors,
 then edit it with the visual color picker, a six-digit HEX value, or RGB values (0–255).
@@ -175,6 +175,12 @@ Below the hero, a moving project-title band, alternating large project images, c
 
 After a production build, run `npm run e2e:spiral-studio` in `frontend` to verify the curved ribbon, persistent name, autoplay and Skip behavior, precise gallery landing, normal scrolling, case studies, layouts, motion settings, color overrides, and fallback content. It also refreshes the gallery thumbnail from the rendered template.
 
+
+### Neon Boulevard — admin only
+
+A fixed cutout of Sandesh in front of a rotating project wall, with a purple, pink, and peach sunset palette. Select **Neon Boulevard** from **New portfolio** while signed in as the admin. Only content is editable: the portrait, palette, and design are fixed; project images and all normal portfolio text, links, experience, credentials, résumé, and contact fields remain editable. Published pages remain public. Decorative motion includes a Pause control and respects reduced-motion preferences. Custom domains and static exports include the bundled cutout.
+
+Run `npm run e2e:neon-boulevard` after a frontend production build. See [implementation, photo provenance, and visual references](docs/neon-boulevard.md).
 
 ### Elastic Persona — admin only
 

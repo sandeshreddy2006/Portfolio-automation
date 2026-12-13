@@ -126,6 +126,7 @@ def export_files(slug: str, user_id: int, content: dict, published_at: datetime)
     keys = media.image_keys(user_id, content)
     image_urls = {f"/media/{key}": f"/assets/{key.rsplit('/', 1)[1]}" for key in keys}
     bundled = {
+        "neon-boulevard": {"/neon-boulevard/sandesh-cutout.webp": "/assets/sandesh-cutout.webp"},
         "ember-dragon": {"/ember-dragon/dragon.webp": "/assets/ember-dragon.webp"},
         "elastic-persona": {
             "/elastic-persona/snow-portrait.webp": "/assets/snow-portrait.webp",

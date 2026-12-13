@@ -120,7 +120,7 @@ export default function Editor({ slug }: { slug: string }) {
 
   useEffect(() => {
     if (!frameReady || !content) return;
-    frame.current?.contentWindow?.postMessage({ type: "portfolio-preview", content: forPreview(content), selectColors }, window.location.origin);
+    frame.current?.contentWindow?.postMessage({ type: "portfolio-preview", content: forPreview(content), selectColors:selectColors&&content.template_id!=="neon-boulevard" }, window.location.origin);
   }, [content, frameReady, load, selectColors]);
 
   function update(patch: Partial<PortfolioContent>) {
@@ -270,7 +270,7 @@ export default function Editor({ slug }: { slug: string }) {
       <div className={styles.split}>
         <form className={styles.form} onSubmit={(event) => { event.preventDefault(); run("save"); }}>
           <nav className={styles.sectionNav} aria-label="Jump to a section">
-            {[["design", "Design"], ["colors", "Colors"], ["about", "About you"], ["projects", "Projects"], ["experience", "Experience"], ["credentials", "Credentials"], ["links", "Links"], ["visibility", "Publish settings"], ["hosting", "Hosting"]].map(([id, label]) => (
+            {[["design", "Design"], ["colors", "Colors"], ["about", "About you"], ["projects", "Projects"], ["experience", "Experience"], ["credentials", "Credentials"], ["links", "Links"], ["visibility", "Publish settings"], ["hosting", "Hosting"]].filter(([id])=>content.template_id!=="neon-boulevard"||!["design","colors"].includes(id)).map(([id, label]) => (
               <a key={id} href={`#sec-${id}`}>{label}</a>
             ))}
           </nav>
@@ -278,7 +278,7 @@ export default function Editor({ slug }: { slug: string }) {
             <section className={styles.group}>
               <h2>Use saved details</h2>
               <p className={styles.hint}>Fill empty fields and add entries from your profile.</p>
-              {profileDetails.content.avatar && (
+              {content.template_id!=="neon-boulevard" && profileDetails.content.avatar && (
                 <label className={styles.profileCheck}><input type="checkbox" checked={useProfilePhoto}
                   onChange={(event) => setUseProfilePhoto(event.target.checked)} /> Use my profile photo</label>
               )}
@@ -289,7 +289,7 @@ export default function Editor({ slug }: { slug: string }) {
             </section>
           )}
           <ResumeImport content={content} disabled={busy !== ""} onApply={applyResume} />
-          <section id="sec-design" className={styles.group}>
+          {content.template_id!=="neon-boulevard" && <section id="sec-design" className={styles.group}>
             <h2>Design</h2>
             <div className={styles.templatePicker}>
               {templateInfo.filter((entry) => !entry.adminOnly || isAdmin).map((template) => (
@@ -303,15 +303,15 @@ export default function Editor({ slug }: { slug: string }) {
                 </label>
               ))}
             </div>
-          </section>
+          </section>}
 
-          <ColorEditor key={content.template_id} template={content.template_id} colors={content.colors} enabled={selectColors} selection={colorSelection} disabled={busy !== ""}
-            onToggle={() => setSelectColors(value => !value)} onClearSelection={() => setColorSelection(null)} onChange={(colors) => update({ colors })} />
+          {content.template_id!=="neon-boulevard" && <ColorEditor key={content.template_id} template={content.template_id} colors={content.colors} enabled={selectColors} selection={colorSelection} disabled={busy !== ""}
+            onToggle={() => setSelectColors(value => !value)} onClearSelection={() => setColorSelection(null)} onChange={(colors) => update({ colors })} />}
           <section id="sec-about" className={styles.group}>
             <h2>About you</h2>
-            <ImageField label="Profile photo" kind="avatar" template={content.template_id} value={content.avatar}
+            {content.template_id!=="neon-boulevard" && <ImageField label="Profile photo" kind="avatar" template={content.template_id} value={content.avatar}
               framing={content.avatar_framing} disabled={busy !== ""}
-              onChange={(url, framing) => update({ avatar: url, avatar_framing: framing })} />
+              onChange={(url, framing) => update({ avatar: url, avatar_framing: framing })} />}
             <label>Name
               <input required maxLength={120} value={content.name} onChange={(event) => update({ name: event.target.value })} />
             </label>
@@ -347,7 +347,7 @@ export default function Editor({ slug }: { slug: string }) {
                 <small>Choose a fixed character, or enable all four on your live website. Publish to apply changes.</small>
               </label>
             )}
-            {["trainer-journal", "astral-nexus", "arsenal", "ember-dragon", "spiral-studio", "elastic-persona"].includes(content.template_id) && (
+            {["trainer-journal", "astral-nexus", "arsenal", "ember-dragon", "spiral-studio", "elastic-persona", "neon-boulevard"].includes(content.template_id) && (
               <label>Public contact email (optional)
                 <input type="email" maxLength={254} disabled={busy !== ""} value={content.trainer_contact_email ?? ""}
                   onChange={(event) => update({ trainer_contact_email: event.target.value.trim() || null })} />

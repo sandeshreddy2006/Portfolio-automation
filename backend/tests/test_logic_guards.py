@@ -90,4 +90,4 @@ def test_admin_template_gates_match_frontend_metadata():
     from app.portfolios import ADMIN_TEMPLATES
     blocks = re.findall(r'\{\s*id:\s*"([a-z0-9-]+)"(.*?)\n  \}', FRONTEND_META.read_text(), re.S)
     private = {template_id for template_id, body in blocks if "adminOnly: true" in body}
-    assert private == set(ADMIN_TEMPLATES) == {"trainer-journal", "elastic-persona"}
+    assert private == set(ADMIN_TEMPLATES) == {"trainer-journal", "elastic-persona", "neon-boulevard"}

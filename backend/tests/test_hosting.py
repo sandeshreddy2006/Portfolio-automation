@@ -236,3 +236,17 @@ def test_elastic_export_keeps_portrait_fallback(monkeypatch):
     assert b"CC BY 4.0" in files["index.html"]
     assert b"https://studio.blender.org/characters/snow/v4/" in files["index.html"]
     assert b"<script" not in files["index.html"]
+
+
+def test_neon_boulevard_export_bundles_fixed_portrait(monkeypatch):
+    from app import static_portfolio
+    version = datetime(2026, 12, 13, tzinfo=timezone.utc)
+    assets = {
+        "/p/neon": f'<link rel="stylesheet" href="/_next/static/neon.css"><div data-portfolio-export="{version.isoformat()}"><main><img src="/neon-boulevard/sandesh-cutout.webp"><h1>Owner content</h1></main></div>'.encode(),
+        "/_next/static/neon.css": b"main{display:block}",
+        "/neon-boulevard/sandesh-cutout.webp": b"fixed-portrait",
+    }
+    monkeypatch.setattr(static_portfolio,"fetch_asset",lambda path,*_a,**_kw:assets[path])
+    files = export_files("neon",1,content(template_id="neon-boulevard"),version)
+    assert files["assets/sandesh-cutout.webp"] == b"fixed-portrait"
+    assert b'src="/assets/sandesh-cutout.webp"' in files["index.html"]

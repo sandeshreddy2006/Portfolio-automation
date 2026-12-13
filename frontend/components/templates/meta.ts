@@ -10,6 +10,14 @@ export type TemplateInfo = {
 
 export const templateInfo: TemplateInfo[] = [
   {
+    id: "neon-boulevard",
+    name: "Neon Boulevard",
+    tagline: "A fixed personal portrait, revolving project wall, and purple sunset atmosphere.",
+    bestFor: "The admin’s personal portfolio with content-only editing.",
+    swatches: ["#160b2b", "#ff83bf", "#ffbc96"],
+    adminOnly: true,
+  },
+  {
     id: "elastic-persona",
     name: "Elastic Persona",
     tagline: "An original interactive character with elastic cheeks, expressive eyes, and a playful portfolio.",
