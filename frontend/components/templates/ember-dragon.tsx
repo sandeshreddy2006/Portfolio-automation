@@ -16,6 +16,7 @@ function Opening({ name, replay, auto, motion }: { name: string; replay: number;
   const dialog = useRef<HTMLDialogElement>(null);
   const played = useRef(false), lastReplay = useRef(0);
   const title = useId();
+  const exit = useRef<() => void>(() => {});
   useEffect(() => {
     const node = dialog.current;
     if (!node) return;
@@ -25,18 +26,65 @@ function Opening({ name, replay, auto, motion }: { name: string; replay: number;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     if ((reduce.matches || !motion) && !requested) return;
     node.showModal();
-    const close = () => { if (node.open) node.close(); };
-    const timer = setTimeout(close, reduce.matches || !motion ? 1800 : 3900);
-    const onReduce = () => { if (reduce.matches) close(); };
+    let closing = false;
+    let exitTimer: ReturnType<typeof setTimeout> | undefined;
+    const animations: Animation[] = [];
+    const finish = () => {
+      clearTimeout(autoTimer); clearTimeout(exitTimer);
+      if (node.open) node.close();
+      animations.forEach(animation => animation.cancel());
+      delete node.dataset.exiting;
+    };
+    const close = () => {
+      if (closing || !node.open) return;
+      closing = true; clearTimeout(autoTimer);
+      if (reduce.matches || !motion) { finish(); return; }
+      const root = node.closest("main");
+      const hero = root?.querySelector<HTMLElement>("#ember-top");
+      const targetArt = hero?.querySelector<HTMLElement>(`.${styles.heroArt} > .${styles.dragonArt}`);
+      const art = node.querySelector<HTMLElement>(`.${styles.dragonArt}`);
+      const nameGroup = node.querySelector<HTMLElement>(`.${styles.openingName}`);
+      // Freeze the current entrance pose, including an early Skip, before moving into the hero.
+      nameGroup?.getAnimations().forEach(animation => { animation.commitStyles(); animation.cancel(); });
+      const animate = (element: Element, frames: Keyframe[], duration = 900) => {
+        const animation = element.animate(frames, { duration, easing: "cubic-bezier(.22,.68,.2,1)", fill: "forwards" });
+        animations.push(animation); return animation;
+      };
+      node.dataset.exiting = "true";
+      if (art && targetArt) {
+        const from = art.getBoundingClientRect(), to = targetArt.getBoundingClientRect();
+        // A replay can be launched down the page; dissolve in place instead of flying offscreen.
+        if (to.bottom > 0 && to.top < innerHeight && from.width && from.height) {
+          art.style.transformOrigin = "top left";
+          animate(art, [{ transform: "none", opacity: .7 }, { transform: `translate(${to.left-from.left}px,${to.top-from.top}px) scale(${to.width/from.width},${to.height/from.height})`, opacity: 1 }]);
+          const heading = node.querySelector<HTMLElement>("h2"), targetName = hero?.querySelector<HTMLElement>("h1");
+          if (heading && targetName) {
+            const start = heading.getBoundingClientRect(), end = targetName.getBoundingClientRect();
+            const scale = parseFloat(getComputedStyle(targetName).fontSize)/parseFloat(getComputedStyle(heading).fontSize);
+            heading.style.transformOrigin = "top left";
+            animate(heading, [{ transform: "none" }, { transform: `translate(${end.left-start.left}px,${end.top-start.top}px) scale(${scale})` }]);
+          }
+        }
+      }
+      node.querySelectorAll(`.${styles.openingTop}, .${styles.enter}, .${styles.openingName} p, .${styles.openingName} > span`).forEach(element => animate(element, [{ opacity: 1 }, { opacity: 0 }], 250));
+      animate(node, [{ backgroundColor: getComputedStyle(node).backgroundColor }, { backgroundColor: "transparent" }]);
+      const dissolve = animate(node, [{ opacity: 1 }, { opacity: 1, offset: .55 }, { opacity: 0 }]);
+      void dissolve.finished.then(finish, () => {});
+      exitTimer = setTimeout(finish, 1100);
+    };
+    exit.current = close;
+    const autoTimer = setTimeout(close, reduce.matches || !motion ? 1800 : 3900);
+    const onReduce = () => { if (reduce.matches) finish(); };
     reduce.addEventListener("change", onReduce);
-    return () => { clearTimeout(timer); reduce.removeEventListener("change", onReduce); close(); };
+    return () => { exit.current = () => {}; reduce.removeEventListener("change", onReduce); finish(); };
+
   }, [auto, replay, motion]);
-  return <dialog ref={dialog} className={styles.opening} aria-labelledby={title}>
+  return <dialog ref={dialog} className={styles.opening} aria-labelledby={title} onCancel={event => { event.preventDefault(); exit.current(); }}>
     <div key={replay} className={styles.openingStage}>
-      <div className={styles.openingTop}><span>EMBER DRAGON / THE AWAKENING</span><button type="button" autoFocus onClick={() => dialog.current?.close()}>Skip intro ↗</button></div>
+      <div className={styles.openingTop}><span>EMBER DRAGON / THE AWAKENING</span><button type="button" autoFocus onClick={() => exit.current()}>Skip intro ↗</button></div>
       <EmberDragonScene firing motion={motion} />
       <div className={styles.openingName}><p>FROM A SPARK, SOMETHING EXTRAORDINARY.</p><h2 id={title}>{name}</h2><span>WELCOME TO MY WORLD.</span></div>
-      <button className={styles.enter} type="button" onClick={() => dialog.current?.close()}>Enter portfolio ↓</button>
+      <button className={styles.enter} type="button" onClick={() => exit.current()}>Enter portfolio ↓</button>
     </div>
   </dialog>;
 }

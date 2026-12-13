@@ -815,7 +815,23 @@
   position:relative;
   min-height:100%;
   overflow:hidden;
+}
+
+.openingStage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   background:radial-gradient(ellipse at 65% 55%,color-mix(in srgb,var(--accent) 25%,transparent),transparent 70%);
+}
+
+.opening[data-exiting]::backdrop,
+.opening[data-exiting] .openingStage::before {
+  animation: introDissolve 900ms ease forwards;
+}
+
+@keyframes introDissolve {
+  to { opacity: 0; }
 }
 
 .openingStage>.dragonArt {

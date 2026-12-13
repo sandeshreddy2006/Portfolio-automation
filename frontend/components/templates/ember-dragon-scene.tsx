@@ -67,7 +67,15 @@ export function EmberDragonScene({ firing, motion }: { firing: boolean; motion: 
       };
       image.onload=()=>{if(destroyed||lost)return;gl.bindTexture(gl.TEXTURE_2D,texture);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);loaded=true;dirty=true;setReady(true);};
       image.src="/ember-dragon/dragon.webp";
-      resize();colors();observer=new ResizeObserver(resize);observer.observe(element);visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;dirty=true;});visibility.observe(element);
+      resize();colors();observer=new ResizeObserver(resize);observer.observe(element);visibility=new IntersectionObserver(([entry])=>{
+        const entering=entry.isIntersecting&&!visible;
+        visible=entry.isIntersecting;
+        if(entering&&element.closest("dialog")){
+          const hero=element.closest("main")?.querySelector<HTMLCanvasElement>("#ember-top canvas[data-dragon-mesh]");
+          if(hero?.dataset.swimTime)clock=Number(hero.dataset.swimTime);
+        }
+        dirty=true;
+      });visibility.observe(element);
       const theme=element.closest("[data-template-theme]");if(theme){palette=new MutationObserver(colors);palette.observe(theme,{attributes:true,attributeFilter:["style"]});}
       root?.addEventListener("pointermove",follow,{passive:true});root?.addEventListener("pointerleave",leave);element.addEventListener("webglcontextlost",contextLost);
       frame=requestAnimationFrame(draw);
