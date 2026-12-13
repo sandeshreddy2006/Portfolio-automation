@@ -30,7 +30,7 @@ codes are printed in the backend terminal.
 
 ## Customize portfolio colors
 
-All 13 templates support custom colors, including the admin-only Trainer Journal.
+All 14 templates support custom colors, including the admin-only Trainer Journal.
 In the editor, open **Colors**, enable **Click to select a color**, and click text,
 a button, or a background in the live preview. Choose one of the detected colors,
 then edit it with the visual color picker, a six-digit HEX value, or RGB values (0–255).
@@ -166,3 +166,9 @@ Ember Dragon is a public crimson-and-gold template with original illustrated dra
 The editor supports project images, contact email, and custom colors while preserving the original palette by default. Published portfolios and static exports include the artwork. Deploy both frontend and backend to enable the new template.
 
 Run `npm run e2e:ember-dragon` from `frontend` after a production build to check the intro, artwork, carousel, case studies, mobile layout, saved palette, motion controls, and readable export fallback. This test also refreshes the gallery thumbnail from the rendered template. The illustration’s painted colors stay fixed; custom palette controls change the surrounding UI and generated fire effects.
+
+### Spiral Studio
+
+A public template with an original vermilion-red design with warm white typography, peach accents, and dark contrast. On larger screens, scrolling moves up to six project cards through a spatial spiral and settles the same cards into a three-column grid. Every project remains available in the detailed work section, including additional projects beyond the six featured cards. Motion can be paused; phones, reduced-motion settings, and script-free exports receive a normal readable gallery without the long pinned scroll. Case-study dialogs, uploaded images, résumé downloads, contact links, experience, credentials, and custom colors use the owner’s content. No CrazyUI code, models, or artwork are included. Deploy frontend and backend together to enable the new template.
+
+After a production build, run `npm run e2e:spiral-studio` in `frontend` to verify the spiral-to-grid landing, reverse scrolling, case studies, screen sizes, motion settings, color overrides, and exported content. It also captures the real gallery thumbnail.

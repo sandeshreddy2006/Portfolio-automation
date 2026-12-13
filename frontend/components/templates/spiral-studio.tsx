@@ -1,0 +1,111 @@
+"use client";
+
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { initials, paragraphs, safeHref, safeImage, type PortfolioContent, type PortfolioProject } from "@/lib/portfolio";
+import { UserImage } from "./user-image";
+import { CareerSections } from "./career-sections";
+import styles from "./spiral-studio.module.css";
+
+const subscribe = () => () => {};
+const client = () => true;
+const server = () => false;
+const clamp = (n: number) => Math.max(0, Math.min(1, n));
+const smooth = (n: number) => { const t = clamp(n); return t*t*(3-2*t); };
+
+export function SpiralStudio({ content, resumeHref }: { content: PortfolioContent; resumeHref?: string }) {
+  const enhanced = useSyncExternalStore(subscribe, client, server);
+  const [motion, setMotion] = useState(true), [selected, setSelected] = useState<number | null>(null);
+  const scene = useRef<HTMLElement>(null), grid = useRef<HTMLDivElement>(null), heading = useRef<HTMLHeadingElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null), titleId = useId();
+  const featured = content.projects.slice(0, 6), active = selected === null ? undefined : content.projects[selected];
+  useEffect(() => { if (active && dialog.current && !dialog.current.open) dialog.current.showModal(); }, [active]);
+  useEffect(() => {
+    const section = scene.current, cardsGrid = grid.current, title = heading.current;
+    if (!section || !cardsGrid || !title || !featured.length) return;
+    const media = matchMedia("(prefers-reduced-motion: reduce), (max-width: 800px), (max-height: 650px)");
+    const cards = Array.from(cardsGrid.querySelectorAll<HTMLElement>("[data-spiral-card]"));
+    let frame = 0, disposed = false;
+    const reset = () => {
+      delete section.dataset.animated; delete section.dataset.progress;
+      section.style.removeProperty("--spiral-progress");
+      cards.forEach(card => { card.style.transform = ""; card.style.opacity = ""; card.style.zIndex = ""; card.style.pointerEvents = ""; card.inert = false; });
+      title.style.transform = ""; title.style.opacity = "";
+      if (title.parentElement) title.parentElement.inert = false;
+      title.querySelectorAll<HTMLElement>(":scope > span, :scope > strong").forEach(line => { line.style.transform = ""; });
+      cardsGrid.style.removeProperty("max-width"); cardsGrid.style.removeProperty("--grid-top");
+    };
+    function render() {
+      frame = 0;
+      if (disposed) return;
+      if (!motion || media.matches) { reset(); return; }
+      section!.dataset.animated = "true";
+      const rect = section!.getBoundingClientRect(), height = innerHeight;
+      const progress = clamp(-rect.top / Math.max(1, rect.height-height));
+      section!.dataset.progress = progress.toFixed(3);
+      section!.style.setProperty("--spiral-progress", String(progress));
+      const arrival = smooth((progress-.48)/.42);
+      const reveal = smooth(progress/.12);
+      const rows = Math.ceil(cards.length/3);
+      cardsGrid!.style.maxWidth = `${Math.min(1100, Math.max(420, ((height-210)/rows-72)/.625*3+40))}px`;
+      const width = cardsGrid!.clientWidth, cellWidth = (width-40)/3;
+      const cardHeight = cellWidth*.625+72;
+      const gridHeight = rows*cardHeight+(rows-1)*20;
+      const baseY = Math.max(125,(height-gridHeight)/2);
+      cardsGrid!.style.setProperty("--grid-top", `${baseY}px`);
+      const radius = Math.min(width*.33, 400);
+      cards.forEach((card,index) => {
+        const phase = (index-(cards.length-1)/2)*.88+progress*Math.PI*2.2;
+        const depth = Math.cos(phase), scale = .60+(.5+.5*depth)*.30;
+        const x = width/2+Math.sin(phase)*radius-cellWidth/2;
+        const y = height*.51+(index-(cards.length-1)/2)*62-Math.sin(phase)*75-cardHeight/2-baseY;
+        const targetX = (index%3)*(cellWidth+20), targetY = Math.floor(index/3)*(cardHeight+20);
+        const travel = 1-arrival;
+        card.style.transform = `translate3d(${(x-targetX)*travel}px,${((y-targetY)+(1-reveal)*height*.5)*travel}px,${depth*110*travel}px) rotateY(${-Math.sin(phase)*32*travel}deg) rotateZ(${Math.sin(phase*.7)*9*travel}deg) scale(${scale+(1-scale)*arrival})`;
+        card.style.opacity = String(reveal*(1-arrival)+arrival);
+        card.style.zIndex = String(Math.round((depth+1)*100));
+        card.style.pointerEvents = progress > .88 ? "auto" : "none";
+        card.inert = progress <= .88;
+      });
+      const split = smooth(progress/.48);
+      title!.querySelectorAll<HTMLElement>(":scope > span, :scope > strong").forEach((line,index) => {
+        line.style.transform = `translate3d(${split*width*(index ? .18 : -.2)}px,${-split*height*.08}px,0)`;
+      });
+      title!.style.opacity = String(1-smooth((progress-.05)/.38));
+      if (title!.parentElement) title!.parentElement.inert = progress > .5;
+    }
+    function schedule() { if (!frame) frame = requestAnimationFrame(render); }
+    const resize = new ResizeObserver(schedule); resize.observe(section); resize.observe(cardsGrid);
+    addEventListener("scroll", schedule, { passive: true }); addEventListener("resize", schedule);
+    media.addEventListener("change", schedule); schedule();
+    return () => { disposed = true; cancelAnimationFrame(frame); resize.disconnect(); removeEventListener("scroll", schedule); removeEventListener("resize", schedule); media.removeEventListener("change", schedule); reset(); };
+  }, [motion, featured.length]);
+  function card(project: PortfolioProject, index: number, animated = false) {
+    const href = safeHref(project.url);
+    return <article className={styles.card} key={index} data-spiral-card={animated || undefined}>
+      <button className={styles.imageButton} type="button" disabled={!enhanced} onClick={() => setSelected(index)} aria-label={`Read project: ${project.title}`}>
+        {safeImage(project.image) ? <UserImage src={project.image} framing={project.image_framing} alt={`${project.title} preview`} className={styles.image}/> : <span className={styles.placeholder} aria-hidden="true"><span>WORK / {String(index+1).padStart(2,"0")}</span><b>{initials(project.title)}</b><i/></span>}
+      </button>
+      <div className={styles.cardTitle}><span>{String(index+1).padStart(2,"0")}</span><h3>{project.title}</h3><span aria-hidden="true">↗</span></div>
+      <div className={styles.cardDescription}>{project.description && <p className="portfolio-formatted-text">{project.description}</p>}{href && <a href={href} target="_blank" rel="noopener noreferrer">Open project ↗</a>}</div>
+    </article>;
+  }
+  return <main className={styles.root} data-enhanced={enhanced || undefined}>
+    <header className={styles.nav}><a href="#spiral-top" className={styles.wordmark}>{content.name}<span> / PORTFOLIO</span></a><nav aria-label="Portfolio navigation"><a href="#spiral-work">Work</a><a href="#spiral-about">About</a>{content.trainer_contact_email && <a href="#spiral-contact">Contact ↗</a>}</nav><button type="button" aria-pressed={!motion} disabled={!enhanced} onClick={() => setMotion(value=>!value)}>{motion?"Pause motion":"Resume motion"}</button></header>
+    <section className={styles.scene} ref={scene} id="spiral-top" aria-label="Introduction and featured projects">
+      <div className={styles.sticky}>
+        <div className={styles.intro}><p className={styles.eyebrow}>A DIFFERENT PERSPECTIVE ON MY WORK.</p><h1 ref={heading}><span>Hello, I’m</span><strong>{content.name}<span className={styles.portrait} aria-hidden="true">{safeImage(content.avatar)?<UserImage src={content.avatar} framing={content.avatar_framing} alt="" priority/>:<b>{initials(content.name)}</b>}</span></strong></h1><p className={styles.headline}>{content.headline || "Ideas worth exploring. Work worth sharing."}</p><div className={styles.actions}>{resumeHref && <a href={resumeHref} download="resume.pdf">Download résumé ↓</a>}{content.trainer_contact_email && <a href={`mailto:${encodeURIComponent(content.trainer_contact_email)}`}>Email me ↗</a>}<a href="#spiral-work">Explore projects ↓</a></div></div>
+        <div className={styles.orbitLines} aria-hidden="true"><span/><span/><span/></div>
+        <div className={styles.gridLabel}><span>SELECTED WORK</span><span>{String(featured.length).padStart(2,"0")} PROJECTS</span></div>
+        <div ref={grid} className={styles.featured}>{featured.map((project,index)=>card(project,index,true))}</div>
+        <div className={styles.sceneFoot}><span>{String(content.projects.length).padStart(2,"0")} PROJECTS / ONE POINT OF VIEW</span><span className={styles.scrollHint}>SCROLL TO UNFOLD <i/></span></div>
+      </div>
+    </section>
+    <section id="spiral-work" className={styles.work} aria-labelledby="spiral-work-title"><div className={styles.sectionTitle}><span>01 / WORK IN FOCUS</span><h2 id="spiral-work-title">The details<br/><em>make the difference.</em></h2></div>
+      {content.projects.length ? <div className={styles.projectList}>{content.projects.map((project,index)=><article key={index}><span className={styles.projectNumber}>{String(index+1).padStart(2,"0")}</span><div><h3>{project.title}</h3>{project.description && <p className="portfolio-formatted-text">{project.description}</p>}<div className={styles.projectLinks}>{safeHref(project.url)&&<a href={safeHref(project.url)} target="_blank" rel="noopener noreferrer">Visit project ↗</a>}{enhanced&&<button type="button" onClick={()=>setSelected(index)}>View case study ＋</button>}</div></div></article>)}</div> : <p className={styles.empty}>New work is taking shape. Check back soon.</p>}
+    </section>
+    <section id="spiral-about" className={styles.about}><div className={styles.sectionTitle}><span>02 / THE PERSON BEHIND IT</span><h2>A little<br/><em>perspective.</em></h2></div><div className={styles.biography}>{safeImage(content.avatar)&&<UserImage src={content.avatar} framing={content.avatar_framing} alt={`Portrait of ${content.name}`} className={styles.aboutImage}/>}<h3>{content.name}</h3>{paragraphs(content.bio).map((text,index)=><p key={index} className="portfolio-formatted-text">{text}</p>)}</div></section>
+    <div className={styles.career}><CareerSections experience={content.experience} credentials={content.credentials}/></div>
+    <section id="spiral-contact" className={styles.contact}><span className={styles.eyebrow}>THE NEXT CHAPTER STARTS WITH A CONVERSATION.</span><h2>Let’s make<br/><em>something matter.</em></h2><div className={styles.actions}>{content.trainer_contact_email&&<a href={`mailto:${encodeURIComponent(content.trainer_contact_email)}`}>Email me ↗</a>}{content.links.map((link,index)=>safeHref(link.url)&&<a key={index} href={safeHref(link.url)} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}{resumeHref&&<a href={resumeHref} download="resume.pdf">Download résumé ↓</a>}</div><div className={styles.signoff}><span>{content.name}</span><a href="#spiral-top">BACK TO TOP ↑</a></div></section>
+    <dialog className={styles.dialog} ref={dialog} aria-labelledby={titleId} onClose={()=>setSelected(null)}>{active&&<><div className={styles.dialogTop}><span>PROJECT / {String((selected??0)+1).padStart(2,"0")}</span><button type="button" autoFocus onClick={()=>dialog.current?.close()}>Close ×</button></div><h2 id={titleId}>{active.title}</h2><UserImage src={active.image} framing={active.image_framing} alt={`${active.title} preview`} className={styles.detailImage}/>{active.description&&<p className="portfolio-formatted-text">{active.description}</p>}{safeHref(active.url)&&<a href={safeHref(active.url)} target="_blank" rel="noopener noreferrer">Visit project ↗</a>}</>}</dialog>
+  </main>;
+}

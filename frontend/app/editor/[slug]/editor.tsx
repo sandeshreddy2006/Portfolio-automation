@@ -347,7 +347,7 @@ export default function Editor({ slug }: { slug: string }) {
                 <small>Choose a fixed character, or enable all four on your live website. Publish to apply changes.</small>
               </label>
             )}
-            {["trainer-journal", "astral-nexus", "arsenal", "ember-dragon"].includes(content.template_id) && (
+            {["trainer-journal", "astral-nexus", "arsenal", "ember-dragon", "spiral-studio"].includes(content.template_id) && (
               <label>Public contact email (optional)
                 <input type="email" maxLength={254} disabled={busy !== ""} value={content.trainer_contact_email ?? ""}
                   onChange={(event) => update({ trainer_contact_email: event.target.value.trim() || null })} />

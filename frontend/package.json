@@ -15,7 +15,8 @@
     "e2e:arsenal": "node e2e/arsenal.mjs",
     "e2e:accounts": "node e2e/accounts.mjs",
     "e2e:features": "node e2e/features.mjs",
-    "e2e:ember-dragon": "node e2e/ember-dragon.mjs"
+    "e2e:ember-dragon": "node e2e/ember-dragon.mjs",
+    "e2e:spiral-studio": "node e2e/spiral-studio.mjs"
   },
   "dependencies": {
     "next": "16.4.5",

@@ -10,6 +10,13 @@ export type TemplateInfo = {
 
 export const templateInfo: TemplateInfo[] = [
   {
+    id: "spiral-studio",
+    name: "Spiral Studio",
+    tagline: "Bold introductions and a scrolling project spiral that unfolds into a gallery.",
+    bestFor: "Designers, developers, and creators with visual projects and a distinct point of view.",
+    swatches: ["#c92f1a", "#fff4e4", "#20100e"],
+  },
+  {
     id: "ember-dragon",
     name: "Ember Dragon",
     tagline: "A crimson dragon, living embers, and a revolving holographic project archive.",

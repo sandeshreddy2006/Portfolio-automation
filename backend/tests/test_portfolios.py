@@ -325,3 +325,14 @@ def test_ember_dragon_is_public_and_publishes_colors(client):
     published = client.get("/api/public/alex").json()["published_content"]
     assert published["template_id"] == "ember-dragon"
     assert published["colors"] == colors
+
+
+def test_spiral_studio_is_public_and_publishes_colors(client):
+    owner = login_as(make_user("spiral-studio@example.com"))
+    assert owner.get("/api/auth/session").json()["is_admin"] is False
+    colors = {"spiral-studio": {"ffbe75": "#22aacc"}}
+    assert create(owner, template_id="spiral-studio", colors=colors).status_code == 201
+    assert owner.post("/api/portfolios/alex/publish").status_code == 200
+    published = client.get("/api/public/alex").json()["published_content"]
+    assert published["template_id"] == "spiral-studio"
+    assert published["colors"] == colors

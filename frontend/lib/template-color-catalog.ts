@@ -469,5 +469,14 @@ export const templateColorCatalog: Record<string, string[]> = {
     "ff3b1f",
     "ffbd59",
     "fff0db"
+  ],
+  "spiral-studio": [
+    "20100e",
+    "9e2318",
+    "c92f1a",
+    "e2705e",
+    "ffbe75",
+    "ffe0d4",
+    "fff4e4"
   ]
 };
