@@ -14,20 +14,25 @@ const server=spawn(process.execPath,[require.resolve('next/dist/bin/next'),'star
 let browser;
 try{
  for(let i=0;i<100;i++){try{if((await fetch(base+'/templates/ember-dragon/frame/full')).ok)break;}catch{}if(i===99)throw Error('Frontend startup failed');await new Promise(r=>setTimeout(r,200));}
- browser=await chromium.launch({channel:process.env.E2E_BROWSER??'chrome'});
+ browser=await chromium.launch({channel:process.env.E2E_BROWSER??'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const page=await browser.newPage({viewport:{width:1440,height:1000}});page.setDefaultTimeout(15000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base+'/templates/ember-dragon');assert(await page.getByRole('link',{name:'Use this template',exact:true}).isVisible());
  await page.goto(base+'/p/ember-test');await page.getByRole('dialog').waitFor();assert(await page.getByRole('heading',{name:'Casey Rivera',level:2}).isVisible());await page.getByRole('button',{name:'Skip intro',exact:false}).click();
  assert.equal(await page.locator('main[data-motion]').evaluate(el=>getComputedStyle(el).getPropertyValue('--accent').trim()),'#22aacc');
  assert(await page.locator('img[src="/ember-dragon/dragon.webp"]').first().evaluate(el=>el.complete&&el.naturalWidth>0));
+ const dragon=page.locator('section[id="ember-top"] canvas[data-dragon-mesh]');await dragon.locator('..').and(page.locator('[data-ready]')).waitFor();
+ assert.equal(await dragon.evaluate(el=>el.getContext('webgl').getError()),0);
+ const frameA=await dragon.screenshot();await page.waitForTimeout(700);const frameB=await dragon.screenshot();assert(!frameA.equals(frameB),'The textured dragon mesh must visibly swim between frames');
+ await page.getByRole('button',{name:'Awaken the flame',exact:false}).click();await page.waitForTimeout(250);await page.screenshot({path:'/tmp/ember-swimming-fire.png'});await page.getByRole('button',{name:'Awaken the flame',exact:false}).waitFor();
  await page.getByRole('button',{name:'Next project',exact:true}).click();await page.getByRole('status').filter({hasText:'Project 2'}).waitFor();
  const scene=page.getByRole('region',{name:'360-degree project carousel'});await scene.focus();await page.keyboard.press('ArrowRight');await page.getByRole('status').filter({hasText:'Project 3'}).waitFor();
  await page.getByRole('button',{name:'Open case study: Project 3',exact:true}).focus();await page.keyboard.press('Enter');await page.getByRole('dialog').waitFor();assert(await page.getByText('Detailed contribution 3.',{exact:false}).last().isVisible());await page.keyboard.press('Escape');
- await scene.scrollIntoViewIfNeeded();const box=await scene.boundingBox();const transform=()=>scene.locator('[style*="rotateY"]').first().getAttribute('style');const before=await transform();
+ await scene.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));await page.waitForTimeout(200);const box=await scene.boundingBox();const transform=()=>scene.locator('[style*="rotateY"]').first().getAttribute('style');const before=await transform();
  await page.mouse.move(box.x+30,box.y+50);await page.mouse.down();await page.mouse.move(box.x+930,box.y+50,{steps:30});await page.mouse.up();assert.notEqual(await transform(),before,'Full turn must preserve continuous angle');assert.equal(await page.locator('dialog[open]').count(),0,'Dragging must not open a case study');
  await page.screenshot({path:'/tmp/ember-orbit.png',fullPage:false});
  await page.getByRole('button',{name:'Grid',exact:true}).click();assert.equal(await page.getByRole('button',{name:'Expand case study',exact:false}).count(),4);await page.getByRole('button',{name:'Expand case study',exact:false}).first().click();await page.getByRole('dialog').waitFor();await page.getByRole('button',{name:'Close case study',exact:false}).click();
  await page.getByRole('button',{name:'Pause motion',exact:true}).click();assert.equal(await page.locator('main[data-motion]').getAttribute('data-motion'),'off');
+ await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(150);const frozen=await dragon.getAttribute('data-swim-time');await page.waitForTimeout(300);assert.equal(await dragon.getAttribute('data-swim-time'),frozen,'Pause must stop the mesh animation');
  await page.getByRole('button',{name:'Replay intro',exact:true}).click();await page.getByRole('dialog').waitFor();await page.keyboard.press('Escape');
  await page.screenshot({path:'/tmp/ember-desktop.png',fullPage:true});
  const mobile=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});await mobile.goto(base+'/templates/ember-dragon/frame/full');await mobile.getByRole('heading',{level:1,name:'Alex Morgan',exact:true}).waitFor();assert.equal(await mobile.locator('dialog[open]').count(),0);
@@ -38,6 +43,7 @@ try{
  const html=await (await fetch(base+'/p/ember-test',{headers:{'User-Agent':'Twitterbot'}})).text();
  const exported=await reduced.evaluate(html=>{const doc=new DOMParser().parseFromString(html,'text/html');return [...doc.querySelectorAll('link[rel="stylesheet"]')].map(el=>el.outerHTML).join('')+doc.querySelector('[data-portfolio-export]').outerHTML;},html);
  const nojs=await browser.newPage({javaScriptEnabled:false});await nojs.setContent(`<base href="${base}">${exported}`);assert(await nojs.getByText('Detailed contribution 1.',{exact:false}).first().isVisible());
+ await dragon.evaluate(el=>el.getContext('webgl').getExtension('WEBGL_lose_context')?.loseContext());await page.waitForFunction(()=>!document.querySelector('#ember-top canvas[data-dragon-mesh]').parentElement.hasAttribute('data-ready'),null,{polling:100});assert.equal(await dragon.locator('..').locator('img').evaluate(el=>getComputedStyle(el).opacity),'1','Context loss must restore the detailed artwork');
  const preview=await browser.newPage();await preview.goto(base+'/preview-frame');await preview.waitForTimeout(500);
  const one={...content,projects:[content.projects[0]]};await preview.evaluate(content=>postMessage({type:'portfolio-preview',content},location.origin),one);
  await preview.getByRole('heading',{level:1,name:'Casey Rivera',exact:true}).waitFor();await preview.getByRole('button',{name:'Open case study: Project 1',exact:true}).click();await preview.getByRole('dialog').waitFor();await preview.keyboard.press('Escape');

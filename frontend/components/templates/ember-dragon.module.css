@@ -173,7 +173,7 @@
 .dragonArt {
   position:relative;
   aspect-ratio:3/2;
-  animation:levitate 8s ease-in-out infinite;
+
 }
 
 .dragonArt img {
@@ -202,54 +202,17 @@
   box-shadow:0 0 100px color-mix(in srgb,var(--accent) 12%,transparent);
 }
 
-.throat {
-  position:absolute;
-  left:64%;
-  top:34%;
-  width:5%;
-  height:7%;
-  border-radius:50%;
-  background:var(--gold);
-  filter:blur(14px);
-  opacity:.3;
+.dragonCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
 }
 
-.breath {
-  position:absolute;
-  left:66%;
-  top:35%;
-  width:42%;
-  height:10%;
-  transform:rotate(155deg);
-  transform-origin:left center;
-  opacity:0;
-  pointer-events:none;
-}
-
-.breath i {
-  position:absolute;
-  left:0;
-  top:15%;
-  height:70%;
-  width:65%;
-  background:radial-gradient(ellipse at left,var(--ink),var(--gold) 25%,var(--accent) 55%,transparent 73%);
-  border-radius:50%;
-  filter:blur(3px);
-  transform-origin:left center;
-}
-
-.dragonArt[data-firing] .breath {
-  opacity:1;
-}
-
-.dragonArt[data-firing] .breath i {
-  animation:fireJet .55s calc(var(--particle)*-.07s) infinite;
-}
-
-.dragonArt[data-firing] .throat {
-  opacity:1;
-  box-shadow:0 0 60px var(--accent);
-}
+.dragonArt[data-ready] .dragonCanvas { opacity: 1; }
+.dragonArt[data-ready] > img { opacity: 0; }
 
 .panel {
   position: relative;
@@ -945,10 +908,6 @@
   transition:none!important;
 }
 
-.root[data-motion=off] .breath {
-  opacity:0;
-}
-
 .root[data-motion=off] .openingName {
   opacity:1;
   transform:none;
@@ -978,17 +937,6 @@
   80% {
     opacity:.2;
     transform:translate(20px,-80px);
-  }
-}
-
-@keyframes fireJet {
-  0% {
-    transform:scaleX(.2) scaleY(.6);
-    opacity:.8;
-  }
-  100% {
-    transform:translateX(50%) scaleX(1.1) scaleY(1.5);
-    opacity:0;
   }
 }
 
@@ -1203,9 +1151,6 @@
     animation:none!important;
     transition:none!important;
     scroll-behavior:auto!important;
-  }
-  .root .breath {
-    display:none;
   }
   .root .openingName {
     opacity:1;

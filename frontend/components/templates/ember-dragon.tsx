@@ -4,21 +4,13 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSPrope
 import { initials, paragraphs, safeHref, safeImage, type PortfolioContent, type PortfolioProject } from "@/lib/portfolio";
 import { UserImage } from "./user-image";
 import styles from "./ember-dragon.module.css";
+import { EmberDragonScene } from "./ember-dragon-scene";
 
 const subscribe = () => () => {};
 const client = () => true;
 const server = () => false;
 const mod = (n: number, length: number) => ((n % length) + length) % length;
 
-function DragonArt({ firing = false }: { firing?: boolean }) {
-  return <div className={styles.dragonArt} data-firing={firing || undefined}>
-    {/* Original generated illustration; the panels and effects remain live UI. */}
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src="/ember-dragon/dragon.webp" width="1440" height="960" alt="" fetchPriority="high" decoding="async" />
-    <div className={styles.throat} aria-hidden="true" />
-    <div className={styles.breath} aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i} style={{ "--particle": i } as CSSProperties} />)}</div>
-  </div>;
-}
 
 function Opening({ name, replay, auto, motion }: { name: string; replay: number; auto: boolean; motion: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -42,7 +34,7 @@ function Opening({ name, replay, auto, motion }: { name: string; replay: number;
   return <dialog ref={dialog} className={styles.opening} aria-labelledby={title}>
     <div key={replay} className={styles.openingStage}>
       <div className={styles.openingTop}><span>EMBER DRAGON / THE AWAKENING</span><button type="button" autoFocus onClick={() => dialog.current?.close()}>Skip intro ↗</button></div>
-      <DragonArt firing />
+      <EmberDragonScene firing motion={motion} />
       <div className={styles.openingName}><p>FROM A SPARK, SOMETHING EXTRAORDINARY.</p><h2 id={title}>{name}</h2><span>WELCOME TO MY WORLD.</span></div>
       <button className={styles.enter} type="button" onClick={() => dialog.current?.close()}>Enter portfolio ↓</button>
     </div>
@@ -81,7 +73,7 @@ export function EmberDragon({ content, resumeHref, portfolioKey }: { content: Po
   }
   function ignite() {
     if (fire) return;
-    setFire(true); fireTimer.current = setTimeout(() => setFire(false), 1250);
+    setFire(true); fireTimer.current = setTimeout(() => setFire(false), 2100);
   }
   function pointerDown(event: PointerEvent<HTMLDivElement>) {
     if (count < 2 || event.button !== 0 || !event.isPrimary) return;
@@ -110,7 +102,7 @@ export function EmberDragon({ content, resumeHref, portfolioKey }: { content: Po
     <div className={styles.atmosphere} aria-hidden="true">{Array.from({ length: 15 }, (_, i) => <i key={i} style={{ "--i": i, left: `${(i * 37 + 9) % 100}%`, top: `${(i * 29 + 5) % 100}%` } as CSSProperties} />)}<span className={styles.lantern}/><span className={styles.lanternTwo}/></div>
     <header className={styles.nav}><a href="#ember-top" className={styles.brand}><span aria-hidden="true">✳</span> EMBER<span className={styles.brandDivider}>/</span>DRAGON</a><nav aria-label="Portfolio navigation"><a href="#ember-projects">Projects</a><a href="#ember-about">About</a><a href="#ember-contact">Contact ↗</a></nav><div className={styles.tools}><button type="button" disabled={!enhanced} onClick={() => setReplay(n => n + 1)}>Replay intro</button><button type="button" disabled={!enhanced} aria-pressed={!motion} onClick={() => setMotion(value => !value)}>{motion ? "Pause motion" : "Resume motion"}</button></div></header>
     <section className={styles.hero} id="ember-top" aria-labelledby="ember-name">
-      <div className={styles.heroArt} aria-hidden="true"><DragonArt firing={fire}/><span className={styles.heroHalo}/></div>
+      <div className={styles.heroArt} aria-hidden="true"><EmberDragonScene firing={fire} motion={motion}/><span className={styles.heroHalo}/></div>
       <div className={styles.heroCopy}><p className={styles.eyebrow}><span/> A PERSONAL WORLD, BROUGHT TO LIGHT.</p><h1 id="ember-name">{content.name}</h1><p className={styles.headline}>{content.headline || "Ideas with a spark. Work with a soul."}</p><div className={styles.actions}><a className={styles.primary} href="#ember-projects">Explore my work <span aria-hidden="true">↗</span></a>{resumeHref && <a href={resumeHref} download="resume.pdf">Download résumé ↓</a>}{email && <a href={`mailto:${encodeURIComponent(email)}`}>Email me ↗</a>}</div><button className={styles.breathe} type="button" disabled={!enhanced || fire} onClick={ignite}>{fire ? "Embers alight" : "Awaken the flame"} <span aria-hidden="true">✧</span></button></div>
       <div className={`${styles.panel} ${styles.profileHud}`}><span className={styles.eyebrow}>IDENTITY / PERSONAL ARCHIVE</span><div className={styles.profileIdentity}>{safeImage(content.avatar) ? <UserImage src={content.avatar} framing={content.avatar_framing} alt={`Portrait of ${content.name}`} className={styles.avatar}/> : <span className={styles.initials}>{initials(content.name)}</span>}<div><strong>{content.name}</strong><span>{content.headline || "Explore my portfolio"}</span></div></div><div className={styles.hudCounts}><span><b>{String(content.projects.length).padStart(2, "0")}</b> Projects</span><span><b>{String(content.experience?.length ?? 0).padStart(2, "0")}</b> Roles</span><span><b>{String(content.credentials?.length ?? 0).padStart(2, "0")}</b> Credentials</span></div></div>
       <div className={`${styles.panel} ${styles.signalHud}`} aria-hidden="true"><span className={styles.eyebrow}>THE DRAGON’S PEARL</span><div className={styles.signalOrb}/><span>AN IDEA, WAITING TO IGNITE.</span></div>
