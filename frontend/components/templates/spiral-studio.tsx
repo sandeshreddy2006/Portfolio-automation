@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { initials, paragraphs, safeHref, safeImage, type PortfolioContent, type PortfolioProject } from "@/lib/portfolio";
 import { UserImage } from "./user-image";
 import { CareerSections } from "./career-sections";
@@ -23,15 +23,18 @@ export function SpiralStudio({ content, resumeHref }: { content: PortfolioConten
   const dialog = useRef<HTMLDialogElement>(null), titleId = useId(), orbitId=useId();
   const featured=useMemo(()=>content.projects.slice(0,6),[content.projects]);
   const active = selected === null ? undefined : content.projects[selected];
+  useLayoutEffect(()=>{if(!root.current)return;if(featured.length)root.current.dataset.spiralBoot="true";else delete root.current.dataset.spiralBoot;},[featured]);
   useEffect(() => { if (active && dialog.current && !dialog.current.open) dialog.current.showModal(); }, [active]);
   useEffect(() => {
     const section=scene.current,cardsGrid=grid.current,title=heading.current,stage=cardStage.current,canvas=ribbonCanvas.current;
     if(!section||!cardsGrid||!title||!stage||!canvas||!featured.length)return;
     const media=matchMedia("(prefers-reduced-motion: reduce), (max-width: 800px), (max-height: 650px)");
+    section.dataset.startup=media.matches?"fallback":"pending";
     const cards=Array.from(cardsGrid.querySelectorAll<HTMLElement>("[data-spiral-card]"));
-    let frame=0,disposed=false,elapsed=0,previous=0,visible=true,ribbon:ProjectRibbon|undefined,loading=false,failed=false;
+    let frame=0,disposed=false,elapsed=0,previous=0,visible=true,ribbon:ProjectRibbon|undefined,loading=false,failed=false,bypassed=false;
     const duration=10000;
     function reset(){
+      section!.dataset.startup="fallback";
       delete section!.dataset.animated;delete section!.dataset.progress;delete section!.dataset.phase;delete section!.dataset.ribbon;
       for(const key of ["--spiral-progress","--spiral-top","--intro-opacity","--spiral-arrival"])section!.style.removeProperty(key);
       cards.forEach(card=>{card.style.opacity="";card.style.pointerEvents="";card.inert=false;});
@@ -40,25 +43,28 @@ export function SpiralStudio({ content, resumeHref }: { content: PortfolioConten
       const intro=title!.parentElement!;intro.inert=false;intro.style.pointerEvents="";const actions=intro.querySelector<HTMLElement>(`.${styles.actions}`);if(actions)actions.inert=false;
     }
     function initialize(){
-      if(loading||ribbon||disposed||media.matches)return;loading=true;
+      if(loading||ribbon||disposed||bypassed||media.matches)return;loading=true;setPlayback(elapsed===duration?"finished":"running");
       void import("./spiral-ribbon").then(({createProjectRibbon})=>createProjectRibbon(canvas!,featured)).then(result=>{
-        if(disposed){result.dispose();return;}ribbon=result;previous=0;wake();
-      }).catch(()=>{failed=true;setPlayback("finished");reset();});
+        if(disposed||bypassed){result.dispose();return;}ribbon=result;previous=0;wake();
+      }).catch(()=>{if(disposed||bypassed)return;failed=true;setPlayback("finished");reset();});
     }
-    skip.current=()=>{elapsed=duration;setPlayback("finished");wake();};
+    skip.current=()=>{elapsed=duration;setPlayback("finished");if(!ribbon){bypassed=true;reset();}wake();};
     function render(now:number){
       frame=0;if(disposed)return;
-      if(media.matches||failed){setPlayback("finished");reset();return;}
+      if(media.matches||failed||bypassed){setPlayback("finished");reset();return;}
+      section!.dataset.startup="pending";
       initialize();if(!ribbon){wake();return;}
       const delta=previous?Math.min(now-previous,100):0;previous=now;
       if(visible&&!document.hidden&&elapsed<duration){elapsed=Math.min(duration,elapsed+delta);if(elapsed===duration)setPlayback("finished");}
-      section!.dataset.animated="true";section!.dataset.ribbon="true";
-      const progress=clamp(elapsed/duration),arrival=smooth((elapsed-7800)/2200),reveal=smooth((elapsed-1800)/1100);
-      section!.dataset.progress=progress.toFixed(3);section!.dataset.phase=elapsed<1800?"intro":elapsed<7800?"ribbon":elapsed<duration?"settle":"ready";
+      section!.dataset.animated="true";section!.dataset.ribbon="true";section!.dataset.startup="playing";
+      const progress=clamp(elapsed/duration),arrival=smooth((elapsed-8200)/1800),departure=smooth((elapsed-6200)/1300),reveal=smooth((elapsed-1800)/1100);
+      section!.dataset.progress=progress.toFixed(3);section!.dataset.phase=elapsed<1100?"intro":elapsed<2700?"split":elapsed<6200?"ribbon":elapsed<7500?"depart":elapsed<8200?"return":elapsed<duration?"settle":"ready";
       section!.style.setProperty("--spiral-progress",String(progress));section!.style.setProperty("--spiral-arrival",String(arrival));
       section!.style.setProperty("--intro-opacity",String(1-smooth((elapsed-900)/700)));
       const railHeight=Math.min(180,section!.clientHeight*.25);
-      section!.style.setProperty("--spiral-top",`${railHeight+28}px`);
+      const dock=smooth((elapsed-7300)/800);
+      const vacant=smooth((elapsed-2100)/900)*(1-dock);
+      section!.style.setProperty("--spiral-top",`${(railHeight+28)*(1-vacant)}px`);
       const height=stage!.clientHeight,rows=Math.ceil(cards.length/3);
       const cell=Math.max(110,Math.min(353,((height-55-(rows-1)*20)/rows-72)/.625));
       cardsGrid!.style.maxWidth=`${cell*3+40}px`;
@@ -67,18 +73,18 @@ export function SpiralStudio({ content, resumeHref }: { content: PortfolioConten
       const gridRect=cardsGrid!.getBoundingClientRect(),stageRect=stage!.getBoundingClientRect();
       const targets=cards.map(card=>({x:gridRect.left-stageRect.left+card.offsetLeft+card.offsetWidth/2-stageRect.width/2,y:stageRect.height/2-(gridRect.top-stageRect.top+card.offsetTop+card.offsetHeight/2),width:card.offsetWidth,height:card.offsetHeight}));
       const palette=getComputedStyle(section!);ribbon.palette(palette.getPropertyValue("--ink").trim(),palette.getPropertyValue("--surface").trim(),palette.getPropertyValue("--accent").trim());
-      const seconds=Math.max(0,Math.min(elapsed,7800)-1800)/1000+(elapsed>7800?2.2*(arrival-arrival*arrival/2):0);
-      ribbon.render({seconds,reveal,arrival,targets});
+      const seconds=Math.max(0,Math.min(elapsed,7500)-1800)/1000;
+      ribbon.render({seconds,reveal,departure,arrival,targets});
       canvas!.style.opacity=progress===1?"0":"1";
       cards.forEach(card=>{card.style.opacity=String(smooth((arrival-.83)/.17));card.inert=progress<1;card.style.pointerEvents=progress===1?"auto":"none";});
-      // Identity has a dedicated upper lane and is retained after every finish/skip path.
-      const dock=smooth((elapsed-1000)/1300),intro=title!.parentElement!;
+      // The greeting and name split in opposite directions, then return above the final grid.
+      const intro=title!.parentElement!;
       const scale=Math.min(1,(section!.clientWidth*.84)/Math.max(1,title!.offsetWidth),(railHeight-30)/Math.max(1,title!.offsetHeight));
-      const drift=Math.sin(elapsed*.00085)*16*dock*(1-arrival);
-      const x=(section!.clientWidth-title!.offsetWidth*scale)/2+drift;
+      const x=(section!.clientWidth-title!.offsetWidth*scale)/2;
       title!.style.transform=`translate3d(${(x-intro.offsetLeft-title!.offsetLeft)*dock}px,${(15-intro.offsetTop-title!.offsetTop)*dock}px,0) scale(${1+(scale-1)*dock})`;
       title!.style.opacity="1";
-      title!.querySelectorAll<HTMLElement>(":scope > span, :scope > strong").forEach((line,index)=>{line.style.transform=`translateX(${Math.sin(elapsed*.00085)*12*dock*(1-arrival)*(index?1:-1)}px)`;});
+      const split=smooth((elapsed-1100)/1600)*(1-dock),travel=section!.clientWidth+title!.offsetWidth;
+      title!.querySelectorAll<HTMLElement>(":scope > span, :scope > strong").forEach((line,index)=>{line.style.transform=`translateX(${(index?-1:1)*travel*split}px)`;});
       intro.style.pointerEvents=elapsed>=1600?"none":"";const actions=intro.querySelector<HTMLElement>(`.${styles.actions}`);if(actions)actions.inert=elapsed>=1600;
       if(visible&&!document.hidden&&elapsed<duration)wake();
     }
@@ -108,9 +114,11 @@ export function SpiralStudio({ content, resumeHref }: { content: PortfolioConten
       <div className={styles.cardDescription}>{project.description && <p className="portfolio-formatted-text">{project.description}</p>}{href && <a href={href} target="_blank" rel="noopener noreferrer">Open project ↗</a>}</div>
     </article>;
   }
-  return <main ref={root} className={styles.root} data-enhanced={enhanced || undefined}>
+  return <main ref={root} suppressHydrationWarning className={styles.root} data-enhanced={enhanced || undefined}>
+    {/* Executes before the streamed scene paints; without scripts, the normal gallery stays available. */}
+    {featured.length>0&&<script dangerouslySetInnerHTML={{__html:"document.currentScript?.parentElement?.setAttribute('data-spiral-boot','true');"}}/>}
     <header className={styles.nav}><a href="#spiral-top" className={styles.wordmark}>{content.name}<span> / PORTFOLIO</span></a><nav aria-label="Portfolio navigation"><a href="#spiral-work">Work</a><a href="#spiral-about">About</a>{content.trainer_contact_email && <a href="#spiral-contact">Contact ↗</a>}</nav><div className={styles.playbackControls}><button type="button" disabled={!enhanced || playback === "finished"} onClick={() => skip.current()}>Skip animation</button></div></header>
-    <section className={styles.scene} ref={scene} id="spiral-top" aria-label="Introduction and featured projects">
+    <section className={styles.scene} ref={scene} data-startup="pending" id="spiral-top" aria-label="Introduction and featured projects">
       <div className={styles.sticky}>
         <div className={styles.intro}><p className={styles.eyebrow}>A DIFFERENT PERSPECTIVE ON MY WORK.</p><h1 ref={heading}><span>Hello, I’m <span className={styles.portrait} aria-hidden="true">{safeImage(content.avatar)?<UserImage src={content.avatar} framing={content.avatar_framing} alt="" priority/>:<b>{initials(content.name)}</b>}</span></span><strong>{content.name}</strong></h1><p className={styles.headline}>{content.headline || "Ideas worth exploring. Work worth sharing."}</p><div className={styles.actions}>{resumeHref && <a href={resumeHref} download="resume.pdf">Download résumé ↓</a>}{content.trainer_contact_email && <a href={`mailto:${encodeURIComponent(content.trainer_contact_email)}`}>Email me ↗</a>}<a href="#spiral-work">Explore projects ↓</a></div></div>
 
