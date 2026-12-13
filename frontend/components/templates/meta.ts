@@ -12,9 +12,9 @@ export const templateInfo: TemplateInfo[] = [
   {
     id: "spiral-studio",
     name: "Spiral Studio",
-    tagline: "Bold introductions and a scrolling project spiral that unfolds into a gallery.",
+    tagline: "Bold introductions and a cinematic project spiral that unfolds into a gallery.",
     bestFor: "Designers, developers, and creators with visual projects and a distinct point of view.",
-    swatches: ["#c92f1a", "#fff4e4", "#20100e"],
+    swatches: ["#ad281a", "#fff4e4", "#20100e"],
   },
   {
     id: "ember-dragon",

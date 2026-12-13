@@ -14,7 +14,9 @@ const smooth = (n: number) => { const t = clamp(n); return t*t*(3-2*t); };
 
 export function SpiralStudio({ content, resumeHref }: { content: PortfolioContent; resumeHref?: string }) {
   const enhanced = useSyncExternalStore(subscribe, client, server);
-  const [motion, setMotion] = useState(true), [selected, setSelected] = useState<number | null>(null);
+  const [playback, setPlayback] = useState<"running" | "finished">("running");
+  const [selected, setSelected] = useState<number | null>(null);
+  const skip = useRef<() => void>(() => {});
   const scene = useRef<HTMLElement>(null), grid = useRef<HTMLDivElement>(null), heading = useRef<HTMLHeadingElement>(null);
   const dialog = useRef<HTMLDialogElement>(null), titleId = useId();
   const featured = content.projects.slice(0, 6), active = selected === null ? undefined : content.projects[selected];
@@ -24,7 +26,9 @@ export function SpiralStudio({ content, resumeHref }: { content: PortfolioConten
     if (!section || !cardsGrid || !title || !featured.length) return;
     const media = matchMedia("(prefers-reduced-motion: reduce), (max-width: 800px), (max-height: 650px)");
     const cards = Array.from(cardsGrid.querySelectorAll<HTMLElement>("[data-spiral-card]"));
-    let frame = 0, disposed = false;
+    let frame = 0, disposed = false, elapsed = 0, previous = 0, visible = true, initialized = false;
+    const duration = 7000;
+    skip.current = () => { elapsed = duration; setPlayback("finished"); wake(); };
     const reset = () => {
       delete section.dataset.animated; delete section.dataset.progress;
       section.style.removeProperty("--spiral-progress");
@@ -34,13 +38,19 @@ export function SpiralStudio({ content, resumeHref }: { content: PortfolioConten
       title.querySelectorAll<HTMLElement>(":scope > span, :scope > strong").forEach(line => { line.style.transform = ""; });
       cardsGrid.style.removeProperty("max-width"); cardsGrid.style.removeProperty("--grid-top");
     };
-    function render() {
+    function render(now: number) {
       frame = 0;
       if (disposed) return;
-      if (!motion || media.matches) { reset(); return; }
+      if (!initialized) { initialized = true; setPlayback(media.matches ? "finished" : "running"); }
+      const delta = previous ? now-previous : 0; previous = now;
+      if (media.matches) { elapsed = duration; setPlayback("finished"); reset(); return; }
+      if (visible && !document.hidden && elapsed < duration) {
+        elapsed = Math.min(duration, elapsed + delta);
+        if (elapsed === duration) setPlayback("finished");
+      }
       section!.dataset.animated = "true";
-      const rect = section!.getBoundingClientRect(), height = innerHeight;
-      const progress = clamp(-rect.top / Math.max(1, rect.height-height));
+      const height = section!.clientHeight;
+      const progress = clamp((elapsed-1400)/(duration-1400));
       section!.dataset.progress = progress.toFixed(3);
       section!.style.setProperty("--spiral-progress", String(progress));
       const arrival = smooth((progress-.48)/.42);
@@ -72,13 +82,17 @@ export function SpiralStudio({ content, resumeHref }: { content: PortfolioConten
       });
       title!.style.opacity = String(1-smooth((progress-.05)/.38));
       if (title!.parentElement) title!.parentElement.inert = progress > .5;
+      if (visible && !document.hidden && elapsed < duration) wake();
     }
-    function schedule() { if (!frame) frame = requestAnimationFrame(render); }
-    const resize = new ResizeObserver(schedule); resize.observe(section); resize.observe(cardsGrid);
-    addEventListener("scroll", schedule, { passive: true }); addEventListener("resize", schedule);
-    media.addEventListener("change", schedule); schedule();
-    return () => { disposed = true; cancelAnimationFrame(frame); resize.disconnect(); removeEventListener("scroll", schedule); removeEventListener("resize", schedule); media.removeEventListener("change", schedule); reset(); };
-  }, [motion, featured.length]);
+    function wake() { if (!frame && !disposed) frame = requestAnimationFrame(render); }
+    const refresh = () => { previous = 0; wake(); };
+    const visibility = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; refresh(); });
+    visibility.observe(section);
+    const resize = new ResizeObserver(wake); resize.observe(section); resize.observe(cardsGrid);
+    media.addEventListener("change", refresh); document.addEventListener("visibilitychange", refresh);
+    wake();
+    return () => { disposed = true; cancelAnimationFrame(frame); visibility.disconnect(); resize.disconnect(); media.removeEventListener("change", refresh); document.removeEventListener("visibilitychange", refresh); skip.current = () => {}; reset(); };
+  }, [featured.length]);
   function card(project: PortfolioProject, index: number, animated = false) {
     const href = safeHref(project.url);
     return <article className={styles.card} key={index} data-spiral-card={animated || undefined}>
@@ -90,14 +104,14 @@ export function SpiralStudio({ content, resumeHref }: { content: PortfolioConten
     </article>;
   }
   return <main className={styles.root} data-enhanced={enhanced || undefined}>
-    <header className={styles.nav}><a href="#spiral-top" className={styles.wordmark}>{content.name}<span> / PORTFOLIO</span></a><nav aria-label="Portfolio navigation"><a href="#spiral-work">Work</a><a href="#spiral-about">About</a>{content.trainer_contact_email && <a href="#spiral-contact">Contact ↗</a>}</nav><button type="button" aria-pressed={!motion} disabled={!enhanced} onClick={() => setMotion(value=>!value)}>{motion?"Pause motion":"Resume motion"}</button></header>
+    <header className={styles.nav}><a href="#spiral-top" className={styles.wordmark}>{content.name}<span> / PORTFOLIO</span></a><nav aria-label="Portfolio navigation"><a href="#spiral-work">Work</a><a href="#spiral-about">About</a>{content.trainer_contact_email && <a href="#spiral-contact">Contact ↗</a>}</nav><div className={styles.playbackControls}><button type="button" disabled={!enhanced || playback === "finished"} onClick={() => skip.current()}>Skip animation</button></div></header>
     <section className={styles.scene} ref={scene} id="spiral-top" aria-label="Introduction and featured projects">
       <div className={styles.sticky}>
         <div className={styles.intro}><p className={styles.eyebrow}>A DIFFERENT PERSPECTIVE ON MY WORK.</p><h1 ref={heading}><span>Hello, I’m</span><strong>{content.name}<span className={styles.portrait} aria-hidden="true">{safeImage(content.avatar)?<UserImage src={content.avatar} framing={content.avatar_framing} alt="" priority/>:<b>{initials(content.name)}</b>}</span></strong></h1><p className={styles.headline}>{content.headline || "Ideas worth exploring. Work worth sharing."}</p><div className={styles.actions}>{resumeHref && <a href={resumeHref} download="resume.pdf">Download résumé ↓</a>}{content.trainer_contact_email && <a href={`mailto:${encodeURIComponent(content.trainer_contact_email)}`}>Email me ↗</a>}<a href="#spiral-work">Explore projects ↓</a></div></div>
         <div className={styles.orbitLines} aria-hidden="true"><span/><span/><span/></div>
         <div className={styles.gridLabel}><span>SELECTED WORK</span><span>{String(featured.length).padStart(2,"0")} PROJECTS</span></div>
         <div ref={grid} className={styles.featured}>{featured.map((project,index)=>card(project,index,true))}</div>
-        <div className={styles.sceneFoot}><span>{String(content.projects.length).padStart(2,"0")} PROJECTS / ONE POINT OF VIEW</span><span className={styles.scrollHint}>SCROLL TO UNFOLD <i/></span></div>
+        <div className={styles.sceneFoot}><span>{String(content.projects.length).padStart(2,"0")} PROJECTS / ONE POINT OF VIEW</span><span className={styles.scrollHint}>{playback === "finished" ? "READY TO EXPLORE" : "UNFOLDING THE WORK"} <i/></span></div>
       </div>
     </section>
     <section id="spiral-work" className={styles.work} aria-labelledby="spiral-work-title"><div className={styles.sectionTitle}><span>01 / WORK IN FOCUS</span><h2 id="spiral-work-title">The details<br/><em>make the difference.</em></h2></div>
