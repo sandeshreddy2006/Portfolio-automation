@@ -33,3 +33,5 @@ The exported `Head` node contains face surfaces with `deform` metadata; the head
 Authoring remains admin-only. Published portfolios remain viewable and interactive without an admin login. Custom domains serve the exact Snow model, portrait fallback, and notice paths through the existing asset allowlist.
 
 References: https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html and https://threejs.org/docs/pages/RoomEnvironment.html.
+
+The loading fallback is captured directly from the transparent WebGL drawing buffer, not from a browser screenshot of the canvas element. Browser screenshots composite the underlying page and previously baked the owner’s heading into the portrait. The fallback now contains only Snow, uses the same vertical framing as the camera at different screen widths, and fades out after the model is ready. Model preload starts the asset request before the Three.js modules finish loading. The CC BY attribution remains accessible below the contact section rather than covering the character.

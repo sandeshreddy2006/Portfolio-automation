@@ -480,13 +480,13 @@ export const templateColorCatalog: Record<string, string[]> = {
     "fff4e4"
   ],
   "elastic-persona": [
-    "151a20",
-    "202830",
+    "0b1020",
+    "141e31",
     "27394f",
+    "2b3b53",
     "36251f",
-    "414348",
-    "bbb4a8",
-    "eaaa74",
-    "f9eeda"
+    "a7b2c6",
+    "b6f36b",
+    "f5f3ec"
   ]
 };

@@ -119,11 +119,7 @@ export function ElasticPersonaScene({ expression, motion, reset, onReady }: { ex
   },[]);
   return <div className={styles.character} data-ready={ready||undefined}>
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img className={styles.fallback} src="/elastic-persona/snow-portrait.webp" width="480" height="600" alt="Snow, the Blender Studio character, shown as a head-and-shoulders portrait"/>
-    <details className={styles.characterCredit}>
-      <summary>Character credit</summary>
-      <p><a href="https://studio.blender.org/characters/snow/v4/" target="_blank" rel="noreferrer">Snow Rig (CC) Blender Foundation</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Adapted for the web: portrait crop, optimized textures, PBR materials, baked facial poses, and interactive deformation.</p>
-    </details>
+    <img className={styles.fallback} fetchPriority="high" decoding="sync" src="/elastic-persona/snow-portrait.webp?v=clean-portrait-2" width="480" height="600" alt="Snow, the Blender Studio character, shown as a head-and-shoulders portrait"/>
     <canvas ref={canvas} className={styles.canvas} tabIndex={ready?0:-1} role="img" aria-hidden={!ready} aria-label="Interactive character. Drag a cheek and release. Arrow keys stretch the face; Home resets it." data-color-keys="27394f,36251f"/>
   </div>;
 }
