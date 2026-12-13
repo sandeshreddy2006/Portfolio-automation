@@ -224,3 +224,5 @@
   .root[data-spiral-boot] .scene[data-startup="pending"] .gridLabel { visibility:hidden;pointer-events:none; }
   .root[data-spiral-boot] .scene[data-startup="pending"] .sceneFoot { position:absolute;bottom:30px;left:5%;right:5%; }
 }
+
+.featured[data-count="4"],.featured[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}.featured[data-count="1"]{grid-template-columns:minmax(0,1fr)}

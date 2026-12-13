@@ -30,7 +30,7 @@ codes are printed in the backend terminal.
 
 ## Customize portfolio colors
 
-All 14 templates support custom colors, including the admin-only Trainer Journal.
+All 15 templates support custom colors, including the admin-only Trainer Journal and Elastic Persona.
 In the editor, open **Colors**, enable **Click to select a color**, and click text,
 a button, or a background in the live preview. Choose one of the detected colors,
 then edit it with the visual color picker, a six-digit HEX value, or RGB values (0–255).
@@ -174,3 +174,14 @@ A public template with an original dark vermilion-red design, warm white typogra
 Below the hero, a moving project-title band, alternating large project images, case-study buttons, section reveals, a floating profile photo, career cards, and a rotating contact graphic extend the visual design. Every project remains in the detailed work section, including projects beyond the six featured previews. All content and image uploads come from the owner. Colors retain their original defaults and remain editable. Phones, reduced-motion settings, unavailable WebGL, and script-free exports receive a readable normal gallery. A lost graphics context also restores the gallery. No CrazyUI source, assets, or preview footage are included.
 
 After a production build, run `npm run e2e:spiral-studio` in `frontend` to verify the curved ribbon, persistent name, autoplay and Skip behavior, precise gallery landing, normal scrolling, case studies, layouts, motion settings, color overrides, and fallback content. It also refreshes the gallery thumbnail from the rendered template.
+
+
+### Elastic Persona — admin only
+
+Elastic Persona uses **Snow v4.2 by Blender Studio**, a professionally sculpted CC-BY character with facial poses baked from the original rig. It supports six expression choices, real blinking, textured eye tracking, local cheek stretching, spring-back, and keyboard/touch controls. A 4:5 head-and-shoulders crop retains Snow's original appearance; custom attire and headphones are deferred. The page uses the owner's projects, profile photo, biography, links, résumé, experience, and credentials. Saved colors tint the source materials; reset restores their original appearance. Studio lighting is locally bundled with Three.js. Reduced motion and pause stop idle movement, while static exports and WebGL failures show a matching rendered Snow portrait.
+
+Only admins can select, create, update, and publish it. Public template listings and gallery previews exclude it; the private editor preview checks admin status. To use it, sign into the admin account, open New portfolio, and choose Elastic Persona, or select it in an existing portfolio's editor. Published admin portfolios are publicly viewable and interactive.
+
+The asset's required **Character credit** disclosure links to Blender Studio and CC BY 4.0 and identifies the web adaptation. It remains on admin-owned portfolios independently of Portfolabs branding. [Source, license, archive checksum, and conversion instructions](docs/snow-character-source.md) document the exact asset and reproducible export. The current standalone Vercel export stays static; the interactive character runs on Portfolabs-hosted sites.
+
+After a production build, run `npm run e2e:elastic-persona` in `frontend` to verify source textures under the production security policy, attribution, admin-only access, actual facial morphs, springs, gaze, touch/keyboard controls, saved colors, and fallbacks. The check refreshes the static portrait from the neutral browser render.

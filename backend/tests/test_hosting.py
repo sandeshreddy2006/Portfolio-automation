@@ -217,3 +217,22 @@ def test_ember_export_copies_only_known_artwork(monkeypatch):
     assert files["assets/ember-dragon.webp"] == b"original-dragon"
     assert b'src="/assets/ember-dragon.webp"' in files["index.html"]
     assert b"untrusted.example" not in files["index.html"]
+
+
+def test_elastic_export_keeps_portrait_fallback(monkeypatch):
+    from app import static_portfolio
+    version = datetime(2026, 12, 12, tzinfo=timezone.utc)
+    assets = {
+        "/p/elastic": f'<link rel="stylesheet" href="/_next/static/elastic.css"><div data-portfolio-export="{version.isoformat()}"><main><img src="/elastic-persona/snow-portrait.webp"><details><summary>Character credit</summary><a href="https://studio.blender.org/characters/snow/v4/">Snow Rig (CC) Blender Foundation</a><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></details><script>bad()</script></main></div>'.encode(),
+        "/_next/static/elastic.css": b"main{display:block}",
+        "/elastic-persona/snow-portrait.webp": b"snow-portrait",
+        "/elastic-persona/NOTICE.txt": b"Snow Rig (CC) Blender Foundation | CC BY 4.0",
+    }
+    monkeypatch.setattr(static_portfolio, "fetch_asset", lambda path, *_a, **_kw: assets[path])
+    files = export_files("elastic", 1, content(template_id="elastic-persona"), version)
+    assert files["assets/snow-portrait.webp"] == b"snow-portrait"
+    assert b'src="/assets/snow-portrait.webp"' in files["index.html"]
+    assert b"Blender Foundation" in files["assets/snow-NOTICE.txt"]
+    assert b"CC BY 4.0" in files["index.html"]
+    assert b"https://studio.blender.org/characters/snow/v4/" in files["index.html"]
+    assert b"<script" not in files["index.html"]

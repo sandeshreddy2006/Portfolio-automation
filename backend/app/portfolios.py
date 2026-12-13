@@ -35,7 +35,8 @@ Database = Annotated[Session, Depends(get_db)]
 MAX_PORTFOLIOS = 5
 MIN_SLUG_LENGTH = 3
 # Keep in sync with frontend/components/templates/index.ts.
-TEMPLATE_IDS = {"editorial", "terminal", "bento", "brutalist", "blocky", "aurora", "storefront", "cinema", "desktop", "trainer-journal", "astral-nexus", "arsenal", "ember-dragon", "spiral-studio"}
+TEMPLATE_IDS = {"editorial", "terminal", "bento", "brutalist", "blocky", "aurora", "storefront", "cinema", "desktop", "trainer-journal", "astral-nexus", "arsenal", "ember-dragon", "spiral-studio", "elastic-persona"}
+ADMIN_TEMPLATES = {"trainer-journal": "Trainer Journal", "elastic-persona": "Elastic Persona"}
 # Names that would collide with site routes or look official.
 RESERVED_SLUGS = {
     "admin", "api", "app", "auth", "login", "logout", "signin", "signup", "register",
@@ -63,8 +64,8 @@ def validated_profile(content: ProfileContent, user: User, db: Session) -> dict:
 
 
 def require_template_access(template_id: str, user: User) -> None:
-    if template_id == "trainer-journal" and not user.is_admin:
-        raise HTTPException(403, "Trainer Journal is available to the Portfolabs admin.")
+    if template_id in ADMIN_TEMPLATES and not user.is_admin:
+        raise HTTPException(403, f"{ADMIN_TEMPLATES[template_id]} is available to the Portfolabs admin.")
 
 
 def validated_content(content: PortfolioContent, user: User, db: Session) -> dict:

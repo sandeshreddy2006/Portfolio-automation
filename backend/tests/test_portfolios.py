@@ -336,3 +336,22 @@ def test_spiral_studio_is_public_and_publishes_colors(client):
     published = client.get("/api/public/alex").json()["published_content"]
     assert published["template_id"] == "spiral-studio"
     assert published["colors"] == colors
+
+
+def test_elastic_persona_is_admin_only_for_create_update_and_publish(client, monkeypatch):
+    monkeypatch.setenv("PORTFOLABS_ADMIN_EMAIL", "admin@example.com")
+    admin = login_as(make_user("admin@example.com"))
+    visitor = login_as(make_user("visitor@example.com"))
+    assert create(visitor, template_id="elastic-persona").status_code == 403
+    assert create(visitor, slug="visitor-site").status_code == 201
+    assert visitor.put("/api/portfolios/visitor-site", json={"draft_content": content(template_id="elastic-persona")}).status_code == 403
+    colors = {"elastic-persona": {"be5d35": "#227799"}}
+    assert create(admin, template_id="elastic-persona", colors=colors).status_code == 201
+    assert admin.post("/api/portfolios/alex/publish").status_code == 200
+    published = client.get("/api/public/alex").json()
+    assert published["published_content"]["template_id"] == "elastic-persona"
+    assert published["published_content"]["colors"] == colors
+    assert published["show_branding"] is False
+    monkeypatch.setenv("PORTFOLABS_ADMIN_EMAIL", "different-admin@example.com")
+    assert admin.put("/api/portfolios/alex", json={"draft_content": content(template_id="elastic-persona")}).status_code == 403
+    assert admin.post("/api/portfolios/alex/publish").status_code == 403

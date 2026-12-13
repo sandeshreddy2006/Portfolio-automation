@@ -16,7 +16,10 @@
     "e2e:accounts": "node e2e/accounts.mjs",
     "e2e:features": "node e2e/features.mjs",
     "e2e:ember-dragon": "node e2e/ember-dragon.mjs",
-    "e2e:spiral-studio": "node e2e/spiral-studio.mjs"
+    "e2e:spiral-studio": "node e2e/spiral-studio.mjs",
+    "build:persona-model": "python3 scripts/build-snow-character.py",
+    "e2e:elastic-persona": "node e2e/elastic-persona.mjs",
+    "build:snow-textures": "node scripts/prepare-snow-textures.mjs"
   },
   "dependencies": {
     "next": "16.4.5",
@@ -30,11 +33,11 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
     "playwright-core": "^1.65.0",
     "tailwindcss": "^4",
-    "typescript": "^5",
-    "@types/three": "^0.187.0"
+    "typescript": "^5"
   }
 }

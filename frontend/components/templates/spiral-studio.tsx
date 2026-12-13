@@ -65,9 +65,9 @@ export function SpiralStudio({ content, resumeHref }: { content: PortfolioConten
       const dock=smooth((elapsed-7300)/800);
       const vacant=smooth((elapsed-2100)/900)*(1-dock);
       section!.style.setProperty("--spiral-top",`${(railHeight+28)*(1-vacant)}px`);
-      const height=stage!.clientHeight,rows=Math.ceil(cards.length/3);
+      const height=stage!.clientHeight,columns=cards.length===4||cards.length===2?2:Math.min(3,Math.max(1,cards.length)),rows=Math.ceil(cards.length/columns);
       const cell=Math.max(110,Math.min(353,((height-55-(rows-1)*20)/rows-72)/.625));
-      cardsGrid!.style.maxWidth=`${cell*3+40}px`;
+      cardsGrid!.style.maxWidth=`${cell*columns+(columns-1)*20}px`;
       const gridHeight=rows*(cell*.625+72)+(rows-1)*20;
       cardsGrid!.style.setProperty("--grid-top",`${Math.max(18,(height-gridHeight)/2)}px`);
       const gridRect=cardsGrid!.getBoundingClientRect(),stageRect=stage!.getBoundingClientRect();
@@ -123,7 +123,7 @@ export function SpiralStudio({ content, resumeHref }: { content: PortfolioConten
         <div className={styles.intro}><p className={styles.eyebrow}>A DIFFERENT PERSPECTIVE ON MY WORK.</p><h1 ref={heading}><span>Hello, I’m <span className={styles.portrait} aria-hidden="true">{safeImage(content.avatar)?<UserImage src={content.avatar} framing={content.avatar_framing} alt="" priority/>:<b>{initials(content.name)}</b>}</span></span><strong>{content.name}</strong></h1><p className={styles.headline}>{content.headline || "Ideas worth exploring. Work worth sharing."}</p><div className={styles.actions}>{resumeHref && <a href={resumeHref} download="resume.pdf">Download résumé ↓</a>}{content.trainer_contact_email && <a href={`mailto:${encodeURIComponent(content.trainer_contact_email)}`}>Email me ↗</a>}<a href="#spiral-work">Explore projects ↓</a></div></div>
 
         <div className={styles.gridLabel}><span>SELECTED WORK</span><span>{String(featured.length).padStart(2,"0")} PROJECTS</span></div>
-        <div ref={cardStage} className={styles.cardStage}><canvas ref={ribbonCanvas} className={styles.ribbon} aria-hidden="true"/><div ref={grid} className={styles.featured}>{featured.map((project,index)=>card(project,index,true))}</div></div>
+        <div ref={cardStage} className={styles.cardStage}><canvas ref={ribbonCanvas} className={styles.ribbon} aria-hidden="true"/><div ref={grid} className={styles.featured} data-count={featured.length}>{featured.map((project,index)=>card(project,index,true))}</div></div>
         <div className={styles.sceneFoot}><span>{String(content.projects.length).padStart(2,"0")} PROJECTS / ONE POINT OF VIEW</span><span className={styles.scrollHint}>{playback === "finished" ? "READY TO EXPLORE" : "UNFOLDING THE WORK"} <i/></span></div>
       </div>
     </section>

@@ -1,0 +1,13 @@
+Snow Rig (CC) Blender Foundation | studio.blender.org
+Source: https://studio.blender.org/characters/snow/v4/
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+This distribution is an adaptation of Snow v4.2 for Portfolabs:
+portrait-only export with sleeves removed and capped, normalized coordinates, optimized texture atlases,
+web PBR materials, facial poses baked into named morph targets,
+and interactive gaze/stretch rendering. Custom clothing and headphones
+have not been added. Blender Studio does not endorse this adaptation.
+
+Official archive: snow_v42.zip
+SHA-256: 98d58ef3a07083ede14140bc462cccb55d317062846aa0eb652d2e4a7ac422a6

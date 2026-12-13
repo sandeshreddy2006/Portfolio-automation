@@ -125,7 +125,13 @@ def utc(stamp: datetime) -> datetime:
 def export_files(slug: str, user_id: int, content: dict, published_at: datetime) -> dict[str, bytes]:
     keys = media.image_keys(user_id, content)
     image_urls = {f"/media/{key}": f"/assets/{key.rsplit('/', 1)[1]}" for key in keys}
-    bundled = {"/ember-dragon/dragon.webp": "/assets/ember-dragon.webp"} if content.get("template_id") == "ember-dragon" else {}
+    bundled = {
+        "ember-dragon": {"/ember-dragon/dragon.webp": "/assets/ember-dragon.webp"},
+        "elastic-persona": {
+            "/elastic-persona/snow-portrait.webp": "/assets/snow-portrait.webp",
+            "/elastic-persona/NOTICE.txt": "/assets/snow-NOTICE.txt",
+        },
+    }.get(content.get("template_id"), {})
     markup = TemplateMarkup({**image_urls, **bundled})
     markup.feed(fetch_asset(f"/p/{slug}", 4 * 1024 * 1024, html=True).decode("utf-8"))
     try:

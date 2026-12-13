@@ -10,6 +10,14 @@ export type TemplateInfo = {
 
 export const templateInfo: TemplateInfo[] = [
   {
+    id: "elastic-persona",
+    name: "Elastic Persona",
+    tagline: "An original interactive character with elastic cheeks, expressive eyes, and a playful portfolio.",
+    bestFor: "The Portfolabs admin’s personal character portfolio.",
+    swatches: ["#151a20", "#f9eeda", "#be5d35"],
+    adminOnly: true,
+  },
+  {
     id: "spiral-studio",
     name: "Spiral Studio",
     tagline: "Bold introductions and a cinematic project spiral that unfolds into a gallery.",

@@ -84,3 +84,10 @@ def test_moderation_tool_lists_reports(client, capsys):
     assert moderate.main(["reports"]) == 0
     output = capsys.readouterr().out
     assert "/p/reported [spam]" in output and "looks fake" in output
+
+
+def test_admin_template_gates_match_frontend_metadata():
+    from app.portfolios import ADMIN_TEMPLATES
+    blocks = re.findall(r'\{\s*id:\s*"([a-z0-9-]+)"(.*?)\n  \}', FRONTEND_META.read_text(), re.S)
+    private = {template_id for template_id, body in blocks if "adminOnly: true" in body}
+    assert private == set(ADMIN_TEMPLATES) == {"trainer-journal", "elastic-persona"}

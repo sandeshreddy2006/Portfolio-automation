@@ -15,7 +15,8 @@ function contentSecurityPolicy() {
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: https:${backend}`,
     "font-src 'self' data:",
-    "connect-src 'self'",
+    // Embedded GLB textures are decoded by Three.js ImageBitmapLoader through local blob URLs.
+    "connect-src 'self' blob:",
     "frame-src 'self'",
     "worker-src 'self' blob:",
     "frame-ancestors 'self'",
