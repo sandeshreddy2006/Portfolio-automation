@@ -37,7 +37,7 @@ export async function createProjectRibbon(canvas:HTMLCanvasElement, projects:Por
     });
   }
   paint();
-  const count=Math.max(32,projects.length*5),step=.42;
+  const count=Math.max(41,projects.length*6),step=.42;
   const panels=Array.from({length:count},(_,index)=>{
     const geometry=new THREE.PlaneGeometry(1,1,28,2),material=new THREE.MeshBasicMaterial({map:textures[index%projects.length],transparent:true,side:THREE.DoubleSide,depthWrite:true});
     const mesh=new THREE.Mesh(geometry,material);mesh.frustumCulled=false;scene.add(mesh);return mesh;
