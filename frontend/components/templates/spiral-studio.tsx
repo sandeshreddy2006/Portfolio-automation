@@ -33,7 +33,7 @@ export function SpiralStudio({ content, resumeHref }: { content: PortfolioConten
     section.dataset.startup=media.matches?"fallback":"pending";
     const cards=Array.from(cardsGrid.querySelectorAll<HTMLElement>("[data-spiral-card]"));
     let frame=0,disposed=false,elapsed=0,previous=0,visible=true,ribbon:ProjectRibbon|undefined,loading=false,failed=false,bypassed=false;
-    const duration=10000;
+    const duration=20000;
     function reset(){
       section!.dataset.startup="fallback";
       delete section!.dataset.complete;delete section!.dataset.animated;delete section!.dataset.progress;delete section!.dataset.phase;delete section!.dataset.ribbon;
@@ -58,8 +58,8 @@ export function SpiralStudio({ content, resumeHref }: { content: PortfolioConten
       const delta=previous?Math.min(now-previous,100):0;previous=now;
       if(visible&&!document.hidden&&elapsed<duration){elapsed=Math.min(duration,elapsed+delta);if(elapsed===duration)setPlayback("finished");}
       section!.dataset.animated="true";section!.dataset.ribbon="true";section!.dataset.startup="playing";
-      const progress=clamp(elapsed/duration),arrival=progress===1?1:0,departure=ease((elapsed-6000)/2500),reveal=ease((elapsed-1800)/1300),home=ease((elapsed-7300)/2400);
-      section!.dataset.progress=progress.toFixed(3);section!.dataset.phase=elapsed<1100?"intro":elapsed<2700?"split":elapsed<6000?"ribbon":elapsed<8500?"depart":elapsed<9700?"return":elapsed<duration?"settle":"ready";
+      const progress=clamp(elapsed/duration),arrival=progress===1?1:0,departure=ease((elapsed-12000)/6000),reveal=elapsed>=1100?1:0,home=ease((elapsed-14800)/4800);
+      section!.dataset.progress=progress.toFixed(3);section!.dataset.phase=elapsed<1100?"intro":elapsed<2700?"split":elapsed<12000?"ribbon":elapsed<18200?"depart":elapsed<19600?"return":elapsed<duration?"settle":"ready";
       section!.style.setProperty("--spiral-progress",String(progress));section!.style.setProperty("--spiral-arrival",String(arrival));
       section!.style.setProperty("--intro-opacity",String(Math.max(1-smooth((elapsed-900)/700),home)));
       section!.style.setProperty("--spiral-top",`${208*(1-ease((elapsed-2100)/900))}px`);
@@ -73,7 +73,7 @@ export function SpiralStudio({ content, resumeHref }: { content: PortfolioConten
       const gridRect=cardsGrid!.getBoundingClientRect(),stageRect=stage!.getBoundingClientRect();
       const targets=cards.map(card=>({x:gridRect.left-stageRect.left+card.offsetLeft+card.offsetWidth/2-stageRect.width/2,y:stageRect.height/2-(gridRect.top-stageRect.top+card.offsetTop+card.offsetHeight/2),width:card.offsetWidth,height:card.offsetHeight}));
       const palette=getComputedStyle(section!);ribbon.palette(palette.getPropertyValue("--ink").trim(),palette.getPropertyValue("--surface").trim(),palette.getPropertyValue("--accent").trim());
-      const seconds=Math.max(0,Math.min(elapsed,8500)-1800)/1000;
+      const seconds=Math.max(0,Math.min(elapsed,17900)-1100)/1000;
       ribbon.render({seconds,reveal,departure,arrival:0,targets});
       canvas!.style.opacity=progress===1?"0":"1";
       cards.forEach(card=>{card.style.opacity=String(arrival);card.inert=progress<1;card.style.pointerEvents=progress===1?"auto":"none";});

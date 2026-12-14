@@ -84,8 +84,19 @@ export default function Editor({ slug }: { slug: string }) {
   useEffect(() => {
     if (load !== "ready") return;
     let active = true;
+    let initialProfile = true;
     function fetchProfile() {
-      profile.get().then((result) => { if (active) setProfileDetails(result); }).catch(() => {});
+      profile.get().then((result) => {
+        if (!active) return;
+        setProfileDetails(result);
+        // Seed only the first load: later focus refreshes must not undo a removed photo.
+        if (initialProfile && result.content.avatar) {
+          setContent((current) => current?.template_id === "spiral-studio" && !current.avatar
+            ? { ...current, avatar: result.content.avatar, avatar_framing: result.content.avatar_framing }
+            : current);
+        }
+        initialProfile = false;
+      }).catch(() => {});
     }
     fetchProfile();
     window.addEventListener("focus", fetchProfile);
