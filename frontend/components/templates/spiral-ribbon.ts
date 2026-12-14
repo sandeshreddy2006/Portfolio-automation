@@ -37,7 +37,7 @@ export async function createProjectRibbon(canvas:HTMLCanvasElement, projects:Por
     });
   }
   paint();
-  const count=Math.max(12,projects.length*2),step=.42;
+  const count=Math.max(32,projects.length*5),step=.42;
   const panels=Array.from({length:count},(_,index)=>{
     const geometry=new THREE.PlaneGeometry(1,1,28,2),material=new THREE.MeshBasicMaterial({map:textures[index%projects.length],transparent:true,side:THREE.DoubleSide,depthWrite:true});
     const mesh=new THREE.Mesh(geometry,material);mesh.frustumCulled=false;scene.add(mesh);return mesh;
@@ -52,7 +52,7 @@ export async function createProjectRibbon(canvas:HTMLCanvasElement, projects:Por
       const depth=Math.min(width*.28,camera.position.z*.42),panelHeight=Math.min(250,width*step*.56*720/1024);
       // An open helix climbs a diagonal axis. Its turns advance across the page
       // instead of stacking around the same center or wrapping back to their start.
-      const flight=Math.max(0,Math.min(1,seconds/16.8));
+      const flight=Math.max(0,Math.min(1,seconds/22.8));
       // Integrated sine velocity starts and finishes at rest. The head leads; each
       // following panel is one strip-width behind it, so the ribbon feeds in naturally.
       const travel=((count-1)*step+5.45)*(.5-.5*Math.cos(Math.PI*flight));
