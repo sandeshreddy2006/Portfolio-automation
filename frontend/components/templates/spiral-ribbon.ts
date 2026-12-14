@@ -49,36 +49,37 @@ export async function createProjectRibbon(canvas:HTMLCanvasElement, projects:Por
       if(disposed)return;
       const bounds=canvas.getBoundingClientRect();
       if(width!==bounds.width||height!==bounds.height){width=Math.max(1,bounds.width);height=Math.max(1,bounds.height);renderer.setSize(width,height,false);camera.aspect=width/height;camera.position.set(0,0,height/(2*Math.tan(THREE.MathUtils.degToRad(21))));camera.updateProjectionMatrix();}
-      const depth=Math.min(width*.5,camera.position.z*.7),panelHeight=Math.min(250,width*step*.56*720/1024);
-      // A finite open strip travels along one diagonal S-shaped path. No modulo wrapping:
-      // each panel enters from the left and continues past the right edge once.
+      const depth=Math.min(width*.28,camera.position.z*.42),panelHeight=Math.min(250,width*step*.56*720/1024);
+      // An open helix climbs a diagonal axis. Its turns advance across the page
+      // instead of stacking around the same center or wrapping back to their start.
       const travel=seconds*.5;
-      let projectedBottom=Number.NEGATIVE_INFINITY,projectedLeft=Number.POSITIVE_INFINITY,projectedRight=Number.NEGATIVE_INFINITY;
+      let projectedBottom=Number.NEGATIVE_INFINITY,projectedLeft=Number.POSITIVE_INFINITY,projectedRight=Number.NEGATIVE_INFINITY,sumX=0,sumY=0,vertices=0;
       panels.forEach((panel,index)=>{
         const primary=index<projects.length,target=targets[index%projects.length];
         const phase=(index-count/2)*step+travel-.4;
-        const opacity=primary?reveal*(1-Math.max(0,(arrival-.83)/.17)):reveal*Math.max(0,1-arrival*2.3);
+        const opacity=reveal*(1-departure*departure*departure);
         panel.renderOrder=Math.round((Math.cos(phase*1.25)+1)*100);panel.visible=opacity>.001;panel.material.opacity=Math.max(0,opacity);if(!panel.visible)return;
         const positions=panel.geometry.getAttribute("position"),uv=panel.geometry.getAttribute("uv");
         for(let v=0;v<positions.count;v++){
           const u=uv.getX(v)-.5,t=uv.getY(v)-.5,q=phase+u*step*.975;
-          const bend=Math.max(-1.45,Math.min(1.45,q));
-          // The middle bows toward the camera; both shoulders curl away at the edges.
-          // Straight offscreen tails keep this an open strip rather than another closed coil.
-          let x=Math.sin(bend)*width*.55+(q-bend)*width*.65,y=-q*height*.23+t*panelHeight,z=(Math.cos(bend)-.35)*depth;
-          x-=(1-reveal)*width*2.2;
-          // Exit through the right boundary, keeping the path's height and bend intact.
-          x+=departure*width*3;
+          const angle=q*2;
+          // The sin/cos pair makes a real depth spiral, while the linear axis carries
+          // every successive turn from the lower-left toward the upper-right.
+          let x=q*width*.30+Math.sin(angle)*width*.19+t*panelHeight*.16,
+            y=q*height*.30-Math.sin(angle)*height*.28+t*panelHeight*.987,
+            z=Math.cos(angle)*depth;
+          x-=(1-reveal)*width*2.2;y-=(1-reveal)*height*2.2;
+          x+=departure*width*2;y+=departure*height*2;
           if(primary&&target){x+=(target.x+u*target.width-x)*arrival;y+=(target.y+t*target.height-y)*arrival;z*=1-arrival;}
           positions.setXYZ(v,x,y,z);
           const perspective=camera.position.z/(camera.position.z-z),screenX=width/2+x*perspective;
-          projectedBottom=Math.max(projectedBottom,height/2-y*perspective);
+          const screenY=height/2-y*perspective;projectedBottom=Math.max(projectedBottom,screenY);sumX+=screenX;sumY+=screenY;vertices++;
           projectedLeft=Math.min(projectedLeft,screenX);projectedRight=Math.max(projectedRight,screenX);
         }
         positions.needsUpdate=true;
       });
       renderer.render(scene,camera);
-      canvas.dataset.ribbonBottom=projectedBottom.toFixed(2);canvas.dataset.ribbonDeparture=departure.toFixed(3);canvas.dataset.ribbonLeft=projectedLeft.toFixed(2);canvas.dataset.ribbonRight=projectedRight.toFixed(2);canvas.dataset.ribbonDirection="left-to-right";canvas.dataset.ribbonTurns="0";canvas.dataset.ribbonPanels=String(count);canvas.dataset.ribbonCurvature=(1-arrival).toFixed(3);
+      canvas.dataset.ribbonBottom=projectedBottom.toFixed(2);canvas.dataset.ribbonDeparture=departure.toFixed(3);canvas.dataset.ribbonLeft=projectedLeft.toFixed(2);canvas.dataset.ribbonRight=projectedRight.toFixed(2);canvas.dataset.ribbonCenterX=(sumX/vertices).toFixed(2);canvas.dataset.ribbonCenterY=(sumY/vertices).toFixed(2);canvas.dataset.ribbonDirection="bottom-left-to-top-right";canvas.dataset.ribbonTurns=((count-1)*step*2/(Math.PI*2)).toFixed(2);canvas.dataset.ribbonPanels=String(count);canvas.dataset.ribbonCurvature=(1-arrival).toFixed(3);
     },
     dispose(){if(disposed)return;disposed=true;panels.forEach(panel=>{panel.geometry.dispose();panel.material.dispose();});textures.forEach(texture=>texture.dispose());renderer.dispose();},
   };

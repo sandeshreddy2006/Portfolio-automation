@@ -12,6 +12,7 @@ const client = () => true;
 const server = () => false;
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const smooth = (n: number) => { const t = clamp(n); return t*t*(3-2*t); };
+const ease = (n:number) => {const t=clamp(n);return t*t*t*(t*(t*6-15)+10);};
 
 export function SpiralStudio({ content, resumeHref }: { content: PortfolioContent; resumeHref?: string }) {
   const enhanced = useSyncExternalStore(subscribe, client, server);
@@ -35,7 +36,7 @@ export function SpiralStudio({ content, resumeHref }: { content: PortfolioConten
     const duration=10000;
     function reset(){
       section!.dataset.startup="fallback";
-      delete section!.dataset.animated;delete section!.dataset.progress;delete section!.dataset.phase;delete section!.dataset.ribbon;
+      delete section!.dataset.complete;delete section!.dataset.animated;delete section!.dataset.progress;delete section!.dataset.phase;delete section!.dataset.ribbon;
       for(const key of ["--spiral-progress","--spiral-top","--intro-opacity","--spiral-arrival"])section!.style.removeProperty(key);
       cards.forEach(card=>{card.style.opacity="";card.style.pointerEvents="";card.inert=false;});
       title!.style.transform="";title!.style.opacity="";title!.querySelectorAll<HTMLElement>(":scope > span, :scope > strong").forEach(line=>line.style.transform="");
@@ -57,35 +58,30 @@ export function SpiralStudio({ content, resumeHref }: { content: PortfolioConten
       const delta=previous?Math.min(now-previous,100):0;previous=now;
       if(visible&&!document.hidden&&elapsed<duration){elapsed=Math.min(duration,elapsed+delta);if(elapsed===duration)setPlayback("finished");}
       section!.dataset.animated="true";section!.dataset.ribbon="true";section!.dataset.startup="playing";
-      const progress=clamp(elapsed/duration),arrival=smooth((elapsed-8200)/1800),departure=smooth((elapsed-6200)/1300),reveal=smooth((elapsed-1800)/1100);
-      section!.dataset.progress=progress.toFixed(3);section!.dataset.phase=elapsed<1100?"intro":elapsed<2700?"split":elapsed<6200?"ribbon":elapsed<7500?"depart":elapsed<8200?"return":elapsed<duration?"settle":"ready";
+      const progress=clamp(elapsed/duration),arrival=progress===1?1:0,departure=ease((elapsed-6000)/2500),reveal=ease((elapsed-1800)/1300),home=ease((elapsed-7300)/2400);
+      section!.dataset.progress=progress.toFixed(3);section!.dataset.phase=elapsed<1100?"intro":elapsed<2700?"split":elapsed<6000?"ribbon":elapsed<8500?"depart":elapsed<9700?"return":elapsed<duration?"settle":"ready";
       section!.style.setProperty("--spiral-progress",String(progress));section!.style.setProperty("--spiral-arrival",String(arrival));
-      section!.style.setProperty("--intro-opacity",String(1-smooth((elapsed-900)/700)));
-      const railHeight=Math.min(180,section!.clientHeight*.25);
-      const dock=smooth((elapsed-7300)/800);
-      const vacant=smooth((elapsed-2100)/900)*(1-dock);
-      section!.style.setProperty("--spiral-top",`${(railHeight+28)*(1-vacant)}px`);
+      section!.style.setProperty("--intro-opacity",String(Math.max(1-smooth((elapsed-900)/700),home)));
+      section!.style.setProperty("--spiral-top",`${208*(1-ease((elapsed-2100)/900))}px`);
+      if(progress===1){section!.dataset.complete="true";cardsGrid!.style.maxWidth="";cardsGrid!.style.removeProperty("--grid-top");}
+      else delete section!.dataset.complete;
       const height=stage!.clientHeight,columns=cards.length===4||cards.length===2?2:Math.min(3,Math.max(1,cards.length)),rows=Math.ceil(cards.length/columns);
       const cell=Math.max(110,Math.min(353,((height-55-(rows-1)*20)/rows-72)/.625));
-      cardsGrid!.style.maxWidth=`${cell*columns+(columns-1)*20}px`;
+      if(progress<1)cardsGrid!.style.maxWidth=`${cell*columns+(columns-1)*20}px`;
       const gridHeight=rows*(cell*.625+72)+(rows-1)*20;
-      cardsGrid!.style.setProperty("--grid-top",`${Math.max(18,(height-gridHeight)/2)}px`);
+      if(progress<1)cardsGrid!.style.setProperty("--grid-top",`${Math.max(18,(height-gridHeight)/2)}px`);
       const gridRect=cardsGrid!.getBoundingClientRect(),stageRect=stage!.getBoundingClientRect();
       const targets=cards.map(card=>({x:gridRect.left-stageRect.left+card.offsetLeft+card.offsetWidth/2-stageRect.width/2,y:stageRect.height/2-(gridRect.top-stageRect.top+card.offsetTop+card.offsetHeight/2),width:card.offsetWidth,height:card.offsetHeight}));
       const palette=getComputedStyle(section!);ribbon.palette(palette.getPropertyValue("--ink").trim(),palette.getPropertyValue("--surface").trim(),palette.getPropertyValue("--accent").trim());
-      const seconds=Math.max(0,Math.min(elapsed,7500)-1800)/1000;
-      ribbon.render({seconds,reveal,departure,arrival,targets});
+      const seconds=Math.max(0,Math.min(elapsed,8500)-1800)/1000;
+      ribbon.render({seconds,reveal,departure,arrival:0,targets});
       canvas!.style.opacity=progress===1?"0":"1";
-      cards.forEach(card=>{card.style.opacity=String(smooth((arrival-.83)/.17));card.inert=progress<1;card.style.pointerEvents=progress===1?"auto":"none";});
-      // The greeting and name split in opposite directions, then return above the final grid.
-      const intro=title!.parentElement!;
-      const scale=Math.min(1,(section!.clientWidth*.84)/Math.max(1,title!.offsetWidth),(railHeight-30)/Math.max(1,title!.offsetHeight));
-      const x=(section!.clientWidth-title!.offsetWidth*scale)/2;
-      title!.style.transform=`translate3d(${(x-intro.offsetLeft-title!.offsetLeft)*dock}px,${(15-intro.offsetTop-title!.offsetTop)*dock}px,0) scale(${1+(scale-1)*dock})`;
-      title!.style.opacity="1";
-      const split=smooth((elapsed-1100)/1600)*(1-dock),travel=section!.clientWidth+title!.offsetWidth;
+      cards.forEach(card=>{card.style.opacity=String(arrival);card.inert=progress<1;card.style.pointerEvents=progress===1?"auto":"none";});
+      // Return both title lines to their original full-size home; never shrink into a rail.
+      const intro=title!.parentElement!;title!.style.transform="";title!.style.opacity="1";
+      const split=ease((elapsed-1100)/1600)*(1-home),travel=section!.clientWidth+title!.offsetWidth;
       title!.querySelectorAll<HTMLElement>(":scope > span, :scope > strong").forEach((line,index)=>{line.style.transform=`translateX(${(index?-1:1)*travel*split}px)`;});
-      intro.style.pointerEvents=elapsed>=1600?"none":"";const actions=intro.querySelector<HTMLElement>(`.${styles.actions}`);if(actions)actions.inert=elapsed>=1600;
+      intro.style.pointerEvents=elapsed>=1600&&home<.9?"none":"";const actions=intro.querySelector<HTMLElement>(`.${styles.actions}`);if(actions)actions.inert=elapsed>=1600&&home<.9;
       if(visible&&!document.hidden&&elapsed<duration)wake();
     }
     function wake(){if(!frame&&!disposed)frame=requestAnimationFrame(render);}
