@@ -242,11 +242,11 @@ def test_neon_boulevard_export_bundles_fixed_portrait(monkeypatch):
     from app import static_portfolio
     version = datetime(2026, 12, 13, tzinfo=timezone.utc)
     assets = {
-        "/p/neon": f'<link rel="stylesheet" href="/_next/static/neon.css"><div data-portfolio-export="{version.isoformat()}"><main><img src="/neon-boulevard/sandesh-cutout.webp"><h1>Owner content</h1></main></div>'.encode(),
+        "/p/neon": f'<link rel="stylesheet" href="/_next/static/neon.css"><div data-portfolio-export="{version.isoformat()}"><main><img src="/neon-boulevard/sandesh-editorial.webp"><h1>Owner content</h1></main></div>'.encode(),
         "/_next/static/neon.css": b"main{display:block}",
-        "/neon-boulevard/sandesh-cutout.webp": b"fixed-portrait",
+        "/neon-boulevard/sandesh-editorial.webp": b"fixed-portrait",
     }
     monkeypatch.setattr(static_portfolio,"fetch_asset",lambda path,*_a,**_kw:assets[path])
     files = export_files("neon",1,content(template_id="neon-boulevard"),version)
-    assert files["assets/sandesh-cutout.webp"] == b"fixed-portrait"
-    assert b'src="/assets/sandesh-cutout.webp"' in files["index.html"]
+    assert files["assets/sandesh-editorial.webp"] == b"fixed-portrait"
+    assert b'src="/assets/sandesh-editorial.webp"' in files["index.html"]

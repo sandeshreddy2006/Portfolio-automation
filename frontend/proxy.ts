@@ -4,7 +4,7 @@ import { authCookieHeader, authHeaders } from "./app/api/auth/backend";
 
 const RESERVED = new Set(["www", "api", "app", "assets", "mail", "admin", "auth", "dashboard", "editor"]);
 const SLUG = /^[a-z0-9-]{3,64}$/;
-const PUBLIC_FILE = /^\/(?:_next\/static\/|media\/|icon\.svg$|apple-icon\.png$|brand\/envelope-cursor\.svg$|favicon\.ico$|neon-boulevard\/sandesh-cutout\.webp$|elastic-persona\/(?:snow\.glb|snow-portrait\.webp|NOTICE\.txt)$)/;
+const PUBLIC_FILE = /^\/(?:_next\/static\/|media\/|icon\.svg$|apple-icon\.png$|brand\/envelope-cursor\.svg$|favicon\.ico$|neon-boulevard\/sandesh-(?:cutout|editorial)\.webp$|elastic-persona\/(?:snow\.glb|snow-portrait\.webp|NOTICE\.txt)$)/;
 
 function missing(status = 404) {
   return new NextResponse(status === 404 ? "Portfolio not found." : "Portfolio temporarily unavailable.", {
