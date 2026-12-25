@@ -20,7 +20,8 @@
     "build:persona-model": "python3 scripts/build-snow-character.py",
     "e2e:elastic-persona": "node e2e/elastic-persona.mjs",
     "build:snow-textures": "node scripts/prepare-snow-textures.mjs",
-    "e2e:neon-boulevard": "node e2e/neon-boulevard.mjs"
+    "e2e:neon-boulevard": "node e2e/neon-boulevard.mjs",
+    "e2e:other-portfolios": "node e2e/other-portfolios.mjs"
   },
   "dependencies": {
     "next": "16.4.5",

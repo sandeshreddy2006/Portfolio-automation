@@ -75,6 +75,9 @@ class ProfileDetails(BaseModel):
 
 
 class PortfolioContent(ProfileContent):
+    alternate_portfolios_enabled: bool = False
+    alternate_portfolios_heading: str = Field(default="Not your style? Try another portfolio.", max_length=160)
+    alternate_portfolios: list[PortfolioLink] = Field(default_factory=list, max_length=10)
     colors: dict[Slug, TemplatePalette] = Field(default_factory=dict, max_length=16)
     template_id: Slug
     trainer_contact_email: EmailStr | None = None

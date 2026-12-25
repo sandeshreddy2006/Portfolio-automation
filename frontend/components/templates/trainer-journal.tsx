@@ -145,6 +145,10 @@ export function TrainerJournal({ content, resumeHref, portfolioKey }: {
           </div>
           <UserImage src={content.avatar} framing={content.avatar_framing} className={styles.avatar} />
         </section>
+        {content.alternate_portfolios_enabled && content.alternate_portfolios?.some(link=>link.label.trim()&&safeHref(link.url)) && <section className={styles.alternates} aria-label="Other portfolios">
+          <div><span>SEE ANOTHER SIDE</span><h2>{content.alternate_portfolios_heading?.trim() || "Not your style? Try another portfolio."}</h2></div>
+          <nav aria-label="Other portfolio links">{content.alternate_portfolios.map((link,index)=>link.label.trim()&&safeHref(link.url)?<a key={index} href={safeHref(link.url)} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>:null)}</nav>
+        </section>}
         {content.trainer_character === "all" && (
           <fieldset className={styles.characterPicker}>
             <legend>Choose your character</legend>

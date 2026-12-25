@@ -374,3 +374,29 @@ def test_neon_boulevard_is_admin_only_for_create_update_and_publish(client, monk
     monkeypatch.setenv("PORTFOLABS_ADMIN_EMAIL", "different-admin@example.com")
     assert admin.put("/api/portfolios/alex", json={"draft_content": content(template_id="neon-boulevard")}).status_code == 403
     assert admin.post("/api/portfolios/alex/publish").status_code == 403
+
+
+def test_other_portfolios_section_persists_with_visibility_control(client):
+    owner = login_as(make_user())
+    links = [{"label": "Spiral portfolio", "url": "https://example.com/spiral"}]
+    response = create(owner, alternate_portfolios_enabled=True, alternate_portfolios_heading="Not your style?", alternate_portfolios=links)
+    assert response.status_code == 201
+    assert owner.post("/api/portfolios/alex/publish").status_code == 200
+    live = client.get("/api/public/alex").json()["published_content"]
+    assert live["alternate_portfolios_enabled"] is True
+    assert live["alternate_portfolios"] == links
+    draft = response.json()["draft_content"]
+    draft["alternate_portfolios_enabled"] = False
+    assert owner.put("/api/portfolios/alex", json={"draft_content": draft}).status_code == 200
+    assert owner.post("/api/portfolios/alex/publish").status_code == 200
+    live = client.get("/api/public/alex").json()["published_content"]
+    assert live["alternate_portfolios_enabled"] is False
+    assert live["alternate_portfolios"] == links
+
+
+def test_other_portfolios_validate_labels_addresses_and_limit(client):
+    owner = login_as(make_user())
+    for links in ([{"label": "Unsafe", "url": "javascript:alert(1)"}],
+                  [{"label": "", "url": "https://example.com"}],
+                  [{"label": "Too many", "url": "https://example.com"}] * 11):
+        assert create(owner, alternate_portfolios=links).status_code == 422

@@ -154,6 +154,11 @@ export default function Editor({ slug }: { slug: string }) {
     if (!content || !detail) return null;
     const { value, error } = prepareProfile(content);
     if (error) { setNotice({ kind: "error", text: error }); return null; }
+    if (value.alternate_portfolios) {
+      const links = value.alternate_portfolios.map(link => ({ label: link.label.trim(), url: link.url.trim() })).filter(link => link.label || link.url);
+      if (links.some(link => !link.label || !link.url)) { setNotice({ kind: "error", text: "Each other portfolio link needs both link text and a web address." }); return null; }
+      value.alternate_portfolios = links;
+    }
     if (!value.name) { setNotice({ kind: "error", text: "Add your name first." }); return null; }
     const next = await portfolios.save(slug, value, detail.revision);
     adopt(next);
@@ -284,6 +289,7 @@ export default function Editor({ slug }: { slug: string }) {
             {[["design", "Design"], ["colors", "Colors"], ["about", "About you"], ["projects", "Projects"], ["experience", "Experience"], ["credentials", "Credentials"], ["links", "Links"], ["visibility", "Publish settings"], ["hosting", "Hosting"]].filter(([id])=>content.template_id!=="neon-boulevard"||!["design","colors"].includes(id)).map(([id, label]) => (
               <a key={id} href={`#sec-${id}`}>{label}</a>
             ))}
+            {content.template_id === "trainer-journal" && <a href="#sec-other-portfolios">Other portfolios</a>}
           </nav>
           {profileDetails && (
             <section className={styles.group}>
@@ -340,6 +346,21 @@ export default function Editor({ slug }: { slug: string }) {
             <AssistButton task="bio" text={content.bio} name={content.name}
               onAccept={(text) => update({ bio: text })} />
           </section>
+
+          {content.template_id === "trainer-journal" && <section className={styles.group} id="sec-other-portfolios">
+            <h2>Other portfolios</h2><p className={styles.hint}>An optional section below your name at the top of your portfolio.</p>
+            <label><input type="checkbox" disabled={busy !== ""} checked={content.alternate_portfolios_enabled ?? false} onChange={event=>update({alternate_portfolios_enabled:event.target.checked})}/> Show other portfolios section</label>
+            {content.alternate_portfolios_enabled && <>
+              <label>Section text<input maxLength={160} value={content.alternate_portfolios_heading ?? "Not your style? Try another portfolio."} disabled={busy !== ""} onChange={event=>update({alternate_portfolios_heading:event.target.value})}/></label>
+              {(content.alternate_portfolios ?? []).map((link,index)=><fieldset key={index} className={styles.row} disabled={busy !== ""}><legend>Other portfolio {index+1}</legend>
+                <label>Link text<input maxLength={120} placeholder="Spiral portfolio" value={link.label} onChange={event=>update({alternate_portfolios:(content.alternate_portfolios ?? []).map((item,at)=>at===index?{...item,label:event.target.value}:item)})}/></label>
+                <label>Web address<input type="url" inputMode="url" placeholder="https://" value={link.url} onChange={event=>update({alternate_portfolios:(content.alternate_portfolios ?? []).map((item,at)=>at===index?{...item,url:event.target.value}:item)})}/></label>
+                <button type="button" aria-label={`Remove other portfolio ${index+1}`} onClick={()=>update({alternate_portfolios:(content.alternate_portfolios ?? []).filter((_,at)=>at!==index)})}>Remove link</button>
+              </fieldset>)}
+              <button type="button" className={styles.secondary} disabled={busy !== ""||(content.alternate_portfolios?.length ?? 0)>=10} onClick={()=>update({alternate_portfolios:[...(content.alternate_portfolios ?? []),{label:"",url:""}]})}>Add portfolio link</button>
+              <p className={styles.hint}>Switch the section off to hide it. Your links stay saved so you can add it back later.</p>
+            </>}
+          </section>}
 
           <PortfolioFields content={content} template={content.template_id} disabled={busy !== ""} update={update} />
 

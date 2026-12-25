@@ -52,3 +52,5 @@ GEMINI_API_KEY=test-gemini-key GEMINI_BASE_URL=http://127.0.0.1:8999/v1beta REPO
 ROOT_DOMAIN=localhost NEXT_PUBLIC_ROOT_DOMAIN=localhost
 npm run e2e:features
 ```
+
+`npm run e2e:other-portfolios` (after a production build) checks the optional Trainer Journal heading and portfolio links, save/publish persistence, hiding/restoring the section, and mobile static export using local fixtures.
