@@ -3,11 +3,14 @@
 import { useEffect, useState } from "react";
 import type { PortfolioContent } from "@/lib/portfolio";
 import { rgbToHex } from "@/lib/template-colors";
-import { templateColorCatalog } from "@/lib/template-color-catalog";
+import { templateColorCatalog, templateColorRoles } from "@/lib/template-color-catalog";
 
 /** Editor-only pointer interception. Public portfolios never mount this control. */
 export function ColorSelection({ content, enabled }: { content: PortfolioContent; enabled: boolean }) {
   const [box, setBox] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
+  const [picked,setPicked]=useState<typeof box>(null);
+  const [caption,setCaption]=useState("");
+  const outline=picked??box;
   useEffect(() => {
     if (!enabled) return;
     const root = document.querySelector<HTMLElement>("[data-template-theme]");
@@ -50,6 +53,8 @@ export function ColorSelection({ content, enabled }: { content: PortfolioContent
         }
       }
       const label = target instanceof HTMLImageElement ? "Image selected — image pixels are not recolored" : `${target.tagName.toLowerCase()} · ${(target.textContent ?? "").trim().slice(0, 45) || "Background / decoration"}`;
+      const bounds=target.getBoundingClientRect();setPicked({left:bounds.left,top:bounds.top,width:bounds.width,height:bounds.height});
+      const roles=templateColorRoles[content.template_id]??{};const role=Object.entries(roles).find(([,key])=>found.has(key))?.[0];setCaption(`${target.tagName.toLowerCase()}${role?` · ${role}`:''}`);
       window.parent.postMessage({ type: "portfolio-color-selected", template: content.template_id, keys: [...found], label }, location.origin);
     }
     root.setAttribute("data-color-select", "true");
@@ -66,6 +71,6 @@ export function ColorSelection({ content, enabled }: { content: PortfolioContent
   if (!enabled) return null;
   return <>
     <style>{`[data-color-select], [data-color-select] * {cursor:crosshair!important}`}</style>
-    {box && <div aria-hidden="true" style={{ position: "fixed", ...box, border: "2px solid #a4e949", background: "#a4e94918", boxShadow: "0 0 0 1px #172514", pointerEvents: "none", zIndex: 2147483647 }} />}
+    {outline && <div aria-hidden="true" style={{ position: "fixed", ...outline, border: "2px solid #a4e949", background: "#a4e94918", boxShadow: "0 0 0 1px #172514", pointerEvents: "none", zIndex: 2147483647 }}><span style={{position:"absolute",top:"100%",left:0,background:"#18251c",color:"white",padding:"5px 8px",font:"12px Arial",whiteSpace:"nowrap",borderRadius:4}}>{caption||"Select color"}</span></div>}
   </>;
 }

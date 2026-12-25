@@ -54,3 +54,5 @@ npm run e2e:features
 ```
 
 `npm run e2e:other-portfolios` (after a production build) checks the optional Trainer Journal heading and portfolio links, save/publish persistence, hiding/restoring the section, and mobile static export using local fixtures.
+
+`npm run e2e:editor-workspace` checks desktop and phone panels, named colors, presets, readability, undo/redo, autosave versus manual publication, and dashboard draft colors with local fixtures.

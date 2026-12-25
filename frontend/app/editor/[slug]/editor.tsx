@@ -115,6 +115,9 @@ export default function Editor({ slug }: { slug: string }) {
       if (autosaveLock.current) return;
       const prepared = prepareProfile(content);
       if (prepared.error) return;
+      const addresses = [...prepared.value.links.map(link=>link.url), ...prepared.value.projects.map(project=>project.url).filter(Boolean), ...(prepared.value.alternate_portfolios??[]).map(link=>link.url)];
+      if (addresses.some(address=>{try{const url=new URL(address!);return !["http:","https:"].includes(url.protocol);}catch{return true;}})) return;
+      if ((prepared.value.alternate_portfolios??[]).some(link=>!link.label.trim()||!link.url.trim())) return;
       autosaveLock.current = true; setAutosaving(true);
       try {
         const next = await portfolios.save(slug, prepared.value, detail.revision);
@@ -284,7 +287,7 @@ export default function Editor({ slug }: { slug: string }) {
               <Link href={`/p/${slug}`} target="_blank" className={styles.secondary}>View live</Link>
             </>
           )}
-          <button type="button" className={styles.secondary} disabled={!dirty || busy !== ""} onClick={() => run("save")}>
+          <button type="button" className={styles.secondary} data-manual-save disabled={autosaving || !dirty || busy !== ""} onClick={() => run("save")}>
             {busy === "save" ? "Saving…" : "Save draft"}
           </button>
           <button type="button" className={styles.primary} disabled={autosaving || busy !== "" || (live && !dirty && !detail.has_unpublished_changes)} onClick={() => run("publish")}>
@@ -315,6 +318,7 @@ export default function Editor({ slug }: { slug: string }) {
             ))}
             {content.template_id === "trainer-journal" && <a href="#sec-other-portfolios">Other portfolios</a>}
           </nav>
+          {content.template_id === "neon-boulevard" && ["design","colors"].includes(panel) && <p>This personal template uses a fixed portrait and palette. Open Content to edit your portfolio.</p>}
           {profileDetails && (
             <section className={styles.group}>
               <h2>Use saved details</h2>
@@ -348,8 +352,8 @@ export default function Editor({ slug }: { slug: string }) {
 
           {content.template_id!=="neon-boulevard" && <ColorEditor key={content.template_id} template={content.template_id} colors={content.colors} enabled={selectColors} selection={colorSelection} disabled={busy !== ""}
             onToggle={() => setSelectColors(value => !value)} onClearSelection={() => setColorSelection(null)} onChange={(colors) => update({ colors })} />}
-          <section id="sec-about" className={styles.group}>
-            <h2>About you</h2>
+          <details id="sec-about" className={styles.group}>
+            <summary>About you</summary>
             {content.template_id!=="neon-boulevard" && <ImageField label="Profile photo" kind="avatar" template={content.template_id} value={content.avatar}
               framing={content.avatar_framing} disabled={busy !== ""}
               onChange={(url, framing) => update({ avatar: url, avatar_framing: framing })} />}
@@ -369,7 +373,7 @@ export default function Editor({ slug }: { slug: string }) {
             <small>{content.bio.length}/4000</small>
             <AssistButton task="bio" text={content.bio} name={content.name}
               onAccept={(text) => update({ bio: text })} />
-          </section>
+          </details>
 
           {content.template_id === "trainer-journal" && <section className={styles.group} id="sec-other-portfolios">
             <h2>Other portfolios</h2><p className={styles.hint}>An optional section below your name at the top of your portfolio.</p>

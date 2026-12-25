@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { portfolios } from "@/lib/api";
+import type { PortfolioContent } from "@/lib/portfolio";
 import { getSample } from "@/lib/sample-data";
 import styles from "./dashboard.module.css";
 
-export default function DashboardPreview({ template, name, eager = false }: {
-  template: string; name: string; eager?: boolean;
+export default function DashboardPreview({ template, name, slug, eager = false }: {
+  template: string; name: string; slug?: string; eager?: boolean;
 }) {
+  const [draft,setDraft]=useState<PortfolioContent>();
+  useEffect(()=>{let active=true;if(slug)portfolios.get(slug).then(result=>{if(active)setDraft(result.draft_content);}).catch(()=>{});return()=>{active=false;};},[slug]);
   const frame = useRef<HTMLIFrameElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
 
@@ -24,7 +28,7 @@ export default function DashboardPreview({ template, name, eager = false }: {
     function send() {
       frame.current?.contentWindow?.postMessage({
         type: "portfolio-preview",
-        content: { ...getSample("sparse", template), name },
+        content: draft ?? { ...getSample("sparse", template), name },
       }, window.location.origin);
     }
     function ready(event: MessageEvent) {
@@ -34,7 +38,7 @@ export default function DashboardPreview({ template, name, eager = false }: {
     window.addEventListener("message", ready);
     send();
     return () => window.removeEventListener("message", ready);
-  }, [template, name]);
+  }, [template, name, draft]);
 
   return (
     <div className={styles.namePreview} ref={viewport} aria-hidden="true">

@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { templateColorCatalog } from "@/lib/template-color-catalog";
+import { useEffect, useRef, useState } from "react";
+import { templateColorCatalog, templateColorRoles } from "@/lib/template-color-catalog";
 import { validHex, type TemplateColors } from "@/lib/template-colors";
 import styles from "./color-editor.module.css";
 
@@ -12,7 +12,8 @@ export default function ColorEditor({ template, colors = {}, enabled, selection,
 }) {
   const palette = colors[template] ?? {};
   const keys = templateColorCatalog[template] ?? [];
-  const [chosen, setChosen] = useState("");
+  const roles = templateColorRoles[template] ?? {};
+  const [chosen, setChosen] = useState(roles.Accent ?? keys[0] ?? "");
   const [undo, setUndo] = useState<TemplateColors[]>([]);
   const [redo, setRedo] = useState<TemplateColors[]>([]);
   const transaction = useRef<TemplateColors | null>(null);
@@ -34,15 +35,19 @@ export default function ColorEditor({ template, colors = {}, enabled, selection,
     else commit({ ...palette, [key]: next.toLowerCase() });
   }
   const rgb = validHex(value) ? [1, 3, 5].map(at => parseInt(value.slice(at, at + 2), 16)) : [0, 0, 0];
-  const visible = selection?.keys.length ? selection.keys : keys;
+  const entries = [...Object.entries(roles), ...keys.filter(id=>!Object.values(roles).includes(id)).map(id=>[`Detail ${keys.indexOf(id)+1}`,id])];
+  function luminance(hex:string){const channels=[1,3,5].map(at=>parseInt(hex.slice(at,at+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722;}
+  const background=palette[roles.Background]??`#${roles.Background}`;
+  const foreground=key===roles.Background?(palette[roles.Text]??`#${roles.Text}`):value;
+  const contrast=validHex(background)&&validHex(foreground)?(Math.max(luminance(background),luminance(foreground))+.05)/(Math.min(luminance(background),luminance(foreground))+.05):null;
+
   return <section id="sec-colors" className={styles.panel} aria-labelledby="color-editor-title">
-    <div className={styles.heading}><div><span>MAKE IT YOURS</span><h2 id="color-editor-title">Template colors</h2></div><i aria-hidden="true" /></div>
+    <div className={styles.heading}><div><h2 id="color-editor-title">Template colors</h2></div></div>
     <p>Pick an area in the preview, then choose its color. Matching colors update together in this template. Uploaded images keep their colors.</p>
-    <button className={styles.selectButton} type="button" aria-pressed={enabled} disabled={disabled} onClick={onToggle}>{enabled ? "Done selecting colors" : "Click to select a color"}</button>
-    {enabled && <p role="status">Click text, a button, or a background in the preview. On mobile, open the Preview tab to select, then return to Edit.</p>}
+    {enabled && <p>Click an item in the preview, or choose a named role below.</p>}
     {selection && <p className={styles.selection} role="status">{selection.label}{!selection.keys.length && " · Try a nearby text, border, or background, or choose from the palette below."}</p>}
     {selection && <button type="button" disabled={disabled} onClick={onClearSelection}>Show all template colors</button>}
-    <div className={styles.swatches} aria-label="Editable template colors">{(visible.length ? visible : keys).map(id => <button key={id} type="button" title={`Default #${id}`} aria-label={`Edit color #${id}`} aria-pressed={key === id} disabled={disabled} style={{ background: palette[id] ?? `#${id}` }} onClick={() => setChosen(id)} />)}</div>
+    <div className={styles.swatches} aria-label="Editable template colors">{entries.map(([label,id]) => <button key={label+id} type="button" title={`Default #${id}`} aria-label={`Edit ${label}`} aria-pressed={key === id} disabled={disabled}  onClick={() => { finish(); onClearSelection(); setChosen(id); }}><i style={{background:palette[id]??`#${id}`}}/>{label}<small>{palette[id]??`#${id}`}</small></button>)}</div>
     {key && keys.includes(key) && <div className={styles.controls}>
       <label>Color picker<input type="color" value={validHex(value) ? value : "#000000"} disabled={disabled} onFocus={begin} onBlur={finish} onChange={event => { begin(); apply(event.target.value); }} /></label>
       <HexInput key={key} begin={begin} finish={finish} value={value} disabled={disabled} apply={apply} />
@@ -50,6 +55,8 @@ export default function ColorEditor({ template, colors = {}, enabled, selection,
         const n = Number(event.target.value); if (event.target.value === "" || !Number.isInteger(n) || n < 0 || n > 255) return;
         const result = [...rgb]; result[index] = n; apply("#" + result.map(v => v.toString(16).padStart(2, "0")).join(""));
       }} /></label>)}</div>
+      <div className={styles.presets} aria-label="Preset colors">{["#b3400f","#315d88","#3d6124","#733977","#1b1a17"].map(hex=><button type="button" key={hex} aria-label={`Use preset ${hex}`} disabled={disabled} style={{background:hex}} onClick={()=>apply(hex)}/>)}</div>
+      <p role="status">{contrast===null?"Choose a color to check readability.":`${contrast>=4.5?"Readable for normal text":"Low contrast for normal text"} · ${contrast.toFixed(1)}:1 against Background (target 4.5:1)`}</p>
       <small>Original: #{key}. Reset returns exactly to the template’s default.</small>
       <button type="button" disabled={disabled || !palette[key]} onClick={() => { const next = { ...palette }; delete next[key]; commit(next); }}>Reset this color</button>
     </div>}
@@ -64,6 +71,7 @@ export default function ColorEditor({ template, colors = {}, enabled, selection,
 
 function HexInput({ value, disabled, apply, begin, finish }: { value: string; disabled: boolean; apply: (value: string) => void; begin: () => void; finish: () => void }) {
   const [text, setText] = useState(value);
+  useEffect(() => { setText(value); }, [value]);
   return <label>HEX<input value={text} maxLength={7} spellCheck={false} placeholder="#AABBCC" aria-invalid={!!text && !validHex(text)} disabled={disabled}
     onFocus={begin} onChange={event => { setText(event.target.value); if (validHex(event.target.value)) apply(event.target.value); }} onBlur={() => { finish(); setText(value); }} /></label>;
 }

@@ -15,8 +15,8 @@ export default function PortfolioFields({ content, template, disabled, update }:
 }) {
   return (
     <>
-      <section id="sec-projects" className={styles.group}>
-        <h2>Projects <span>({content.projects.length}/{MAX_PROJECTS})</span></h2>
+      <details id="sec-projects" className={styles.group}>
+        <summary>Projects <span>({content.projects.length}/{MAX_PROJECTS})</span></summary>
         <p className={styles.hint}>For each one: what did you build, what was your part, and what did you learn?</p>
         {template === "trainer-journal" && content.projects.length === 0 && (
           <button type="button" className={styles.secondary} disabled={disabled}
@@ -68,7 +68,7 @@ export default function PortfolioFields({ content, template, disabled, update }:
           onClick={() => update({ projects: [...content.projects, { title: "", description: "", url: "", image: null }] })}>
           Add a project
         </button>
-      </section>
+      </details>
 
       <ResumeSections
         experience={content.experience ?? []}
@@ -77,8 +77,8 @@ export default function PortfolioFields({ content, template, disabled, update }:
         onCredentials={(credentials) => update({ credentials })}
       />
 
-      <section id="sec-links" className={styles.group}>
-        <h2>Links <span>({content.links.length}/{MAX_LINKS})</span></h2>
+      <details id="sec-links" className={styles.group}>
+        <summary>Links <span>({content.links.length}/{MAX_LINKS})</span></summary>
         {content.links.map((link, index) => (
           <fieldset key={index} className={styles.row}>
             <legend>Link {index + 1}</legend>
@@ -103,7 +103,7 @@ export default function PortfolioFields({ content, template, disabled, update }:
           onClick={() => update({ links: [...content.links, { label: "", url: "" }] })}>
           Add a link
         </button>
-      </section>
+      </details>
 
     </>
   );

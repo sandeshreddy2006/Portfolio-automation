@@ -21,6 +21,7 @@
     "e2e:elastic-persona": "node e2e/elastic-persona.mjs",
     "build:snow-textures": "node scripts/prepare-snow-textures.mjs",
     "e2e:neon-boulevard": "node e2e/neon-boulevard.mjs",
+    "e2e:editor-workspace": "node e2e/editor-workspace.mjs",
     "e2e:other-portfolios": "node e2e/other-portfolios.mjs"
   },
   "dependencies": {

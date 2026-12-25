@@ -490,3 +490,112 @@ export const templateColorCatalog: Record<string, string[]> = {
     "f5f3ec"
   ]
 };
+
+/** Semantic roles reference original template tokens; remaining tokens stay editable. */
+export const templateColorRoles: Record<string, Record<string,string>> = {
+  "editorial": {
+    "Background": "f6f1e7",
+    "Text": "1b1a17",
+    "Accent": "b3400f",
+    "Secondary text": "5a554b",
+    "Lines": "d9d0bd"
+  },
+  "terminal": {
+    "Background": "12261a",
+    "Text": "d5e4d8",
+    "Accent": "000000",
+    "Secondary text": "0d130f",
+    "Lines": "1d2a21"
+  },
+  "bento": {
+    "Background": "eceafb",
+    "Text": "17152b",
+    "Accent": "c9f0e6",
+    "Secondary text": "cfe3ff",
+    "Lines": "d9f2e2"
+  },
+  "brutalist": {
+    "Background": "ffe24a",
+    "Text": "0a0a0a",
+    "Accent": "ff6fb5",
+    "Secondary text": "ffffff",
+    "Lines": "0a0a0a"
+  },
+  "blocky": {
+    "Background": "5aaee8",
+    "Text": "1d1d1d",
+    "Accent": "0b3050",
+    "Secondary text": "111111",
+    "Lines": "12001e"
+  },
+  "aurora": {
+    "Background": "07060f",
+    "Text": "ecebf7",
+    "Accent": "00b8d9",
+    "Secondary text": "aeabc9",
+    "Lines": "22d3ee"
+  },
+  "astral-nexus": {
+    "Background": "060812",
+    "Text": "eaf2ff",
+    "Accent": "000000",
+    "Secondary text": "070b18",
+    "Lines": "070d29"
+  },
+  "storefront": {
+    "Background": "e8ecec",
+    "Text": "0f1111",
+    "Accent": "006276",
+    "Secondary text": "131921",
+    "Lines": "232f3e"
+  },
+  "cinema": {
+    "Background": "141414",
+    "Text": "ffffff",
+    "Accent": "181319",
+    "Secondary text": "181320",
+    "Lines": "202020"
+  },
+  "desktop": {
+    "Background": "34195e",
+    "Text": "ffffff",
+    "Accent": "125eca",
+    "Secondary text": "092854",
+    "Lines": "1368c4"
+  },
+  "trainer-journal": {
+    "Background": "fff8db",
+    "Text": "232f43",
+    "Accent": "b6d9ff",
+    "Secondary text": "cedaed",
+    "Lines": "52627f"
+  },
+  "arsenal": {
+    "Background": "0b0e10",
+    "Text": "f0ece3",
+    "Accent": "ff6a2a",
+    "Secondary text": "909998",
+    "Lines": "303738"
+  },
+  "ember-dragon": {
+    "Background": "ff3b1f",
+    "Text": "fff0db",
+    "Accent": "100709",
+    "Secondary text": "bb9e92",
+    "Lines": "61362c"
+  },
+  "spiral-studio": {
+    "Background": "ad281a",
+    "Text": "fff4e4",
+    "Accent": "ffbe75",
+    "Secondary text": "ffe0d4",
+    "Lines": "c75d4d"
+  },
+  "elastic-persona": {
+    "Background": "0b1020",
+    "Text": "f5f3ec",
+    "Accent": "b6f36b",
+    "Secondary text": "a7b2c6",
+    "Lines": "2b3b53"
+  }
+};

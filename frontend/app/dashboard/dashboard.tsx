@@ -253,7 +253,7 @@ export default function Dashboard() {
                     </div>
                     <div className="preview-template">
                       {latest || displayName ? (
-                        <DashboardPreview template={featured.id} name={latest?.name.trim() || displayName || featured.name} eager />
+                        <DashboardPreview slug={latest?.slug} template={featured.id} name={latest?.name.trim() || displayName || featured.name} eager />
                       ) : (
                         <Image src={`/designs/${featured.id}.webp`} alt="" width={960} height={675}
                           sizes="(max-width: 750px) 80vw, 550px" fetchPriority="high" />
@@ -384,7 +384,7 @@ export default function Dashboard() {
           return (
             <li key={item.slug} className={dashboard.card}>
               <Link className={dashboard.cardPreview} href={`/editor/${item.slug}`} aria-label={`Edit ${item.name}`}>
-                {design && <DashboardPreview template={design.id} name={item.name.trim() || displayName || design.name} />}
+                {design && <DashboardPreview slug={item.slug} template={design.id} name={item.name.trim() || displayName || design.name} />}
               </Link>
               <div className={dashboard.cardInfo}>
                 <div className={dashboard.cardHeading}>

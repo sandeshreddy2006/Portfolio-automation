@@ -14,8 +14,8 @@ export default function ResumeSections({ experience, credentials, onExperience, 
 }) {
   return (
     <>
-      <section id="sec-experience" className={styles.group}>
-        <h2>Work experience <span>({experience.length}/{MAX_RESUME_ENTRIES})</span></h2>
+      <details id="sec-experience" className={styles.group}>
+        <summary>Work experience <span>({experience.length}/{MAX_RESUME_ENTRIES})</span></summary>
         {experience.map((job, index) => (
           <fieldset className={styles.row} key={index}>
             <legend>Position {index + 1}</legend>
@@ -33,9 +33,9 @@ export default function ResumeSections({ experience, credentials, onExperience, 
           onClick={() => onExperience([...experience, { role: "", company: "", dates: "", description: "" }])}>
           Add position
         </button>
-      </section>
-      <section id="sec-credentials" className={styles.group}>
-        <h2>Licenses &amp; certifications <span>({credentials.length}/{MAX_RESUME_ENTRIES})</span></h2>
+      </details>
+      <details id="sec-credentials" className={styles.group}>
+        <summary>Licenses &amp; certifications <span>({credentials.length}/{MAX_RESUME_ENTRIES})</span></summary>
         {credentials.map((credential, index) => (
           <fieldset className={styles.row} key={index}>
             <legend>Credential {index + 1}</legend>
@@ -52,7 +52,7 @@ export default function ResumeSections({ experience, credentials, onExperience, 
           onClick={() => onCredentials([...credentials, { title: "", issuer: "", date: "", url: "" }])}>
           Add license or certification
         </button>
-      </section>
+      </details>
     </>
   );
 }
