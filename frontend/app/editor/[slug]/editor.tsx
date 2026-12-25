@@ -286,7 +286,7 @@ export default function Editor({ slug }: { slug: string }) {
     <main className={styles.editor} data-tab={tab} data-workspace-panel={panel} data-sheet={sheet||undefined} data-collapsed={collapsed||undefined} data-resizing={resizing||undefined} style={{"--editor-panel-width":`${panelWidth}px`} as CSSProperties}>
       <div className={styles.toolbar}>
         <div>
-          <Link href="/dashboard" className={styles.back}>← All portfolios</Link>
+          <Link href="/dashboard" className={styles.back}><span aria-hidden="true">←</span> All portfolios</Link>
           <p className={styles.status}>
             <span className={`${styles.dot} ${live ? styles.dotLive : ""}`} aria-hidden="true" />
             {autosaving ? "Saving…" : !dirty ? "Draft saved · " + statusText : statusText}{dirty ? " · unsaved edits" : ""}
@@ -303,7 +303,7 @@ export default function Editor({ slug }: { slug: string }) {
             </div>
           </div>
         <div className={styles.actions}>
-          <button type="button" className={`${styles.secondary} ${styles.panelToggle}`} aria-expanded={!collapsed} onClick={()=>setCollapsed(value=>!value)}>{collapsed?"Show panel":"Hide panel"}</button>
+          <button type="button" className={`${styles.secondary} ${styles.panelToggle}`} aria-expanded={!collapsed} aria-label={collapsed?"Show panel":"Hide panel"} title={collapsed?"Show settings panel":"Hide settings panel"} onClick={()=>setCollapsed(value=>!value)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path d={collapsed?"m13 9 3 3-3 3":"m16 9-3 3 3 3"}/></svg></button>
           {live && (
             <>
 <details className={styles.toolbarMenu}><summary aria-label="More actions">•••</summary><div><button type="button" onClick={event=>{void copyLink();event.currentTarget.closest("details")?.removeAttribute("open");}}>{copied ? "Copied!" : "Copy link"}</button></div></details>
