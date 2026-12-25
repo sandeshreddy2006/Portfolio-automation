@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { templateColorCatalog } from "@/lib/template-color-catalog";
 import { validHex, type TemplateColors } from "@/lib/template-colors";
 import styles from "./color-editor.module.css";
@@ -14,14 +14,19 @@ export default function ColorEditor({ template, colors = {}, enabled, selection,
   const keys = templateColorCatalog[template] ?? [];
   const [chosen, setChosen] = useState("");
   const [undo, setUndo] = useState<TemplateColors[]>([]);
+  const [redo, setRedo] = useState<TemplateColors[]>([]);
+  const transaction = useRef<TemplateColors | null>(null);
+  const current = useRef(colors); current.current = colors;
+  function begin() { if (!transaction.current) transaction.current = structuredClone(current.current); }
+  function finish() { const before = transaction.current; transaction.current = null; if (before && JSON.stringify(before) !== JSON.stringify(current.current)) { setUndo(history => [...history.slice(-19), before]); setRedo([]); } }
   const key = selection?.keys.includes(chosen) ? chosen : selection?.keys[0] ?? chosen;
   const value = palette[key] ?? `#${key}`;
   function commit(next: Record<string, string>) {
-    setUndo(history => [...history.slice(-19), colors]);
+    if (!transaction.current) { setUndo(history => [...history.slice(-19), structuredClone(current.current)]); setRedo([]); }
     const result = { ...colors };
     if (Object.keys(next).length) result[template] = next;
     else delete result[template];
-    onChange(result);
+    current.current = result; onChange(result);
   }
   function apply(next: string) {
     if (!validHex(next) || !key) return;
@@ -39,9 +44,9 @@ export default function ColorEditor({ template, colors = {}, enabled, selection,
     {selection && <button type="button" disabled={disabled} onClick={onClearSelection}>Show all template colors</button>}
     <div className={styles.swatches} aria-label="Editable template colors">{(visible.length ? visible : keys).map(id => <button key={id} type="button" title={`Default #${id}`} aria-label={`Edit color #${id}`} aria-pressed={key === id} disabled={disabled} style={{ background: palette[id] ?? `#${id}` }} onClick={() => setChosen(id)} />)}</div>
     {key && keys.includes(key) && <div className={styles.controls}>
-      <label>Color picker<input type="color" value={validHex(value) ? value : "#000000"} disabled={disabled} onChange={event => apply(event.target.value)} /></label>
-      <HexInput key={key + value} value={value} disabled={disabled} apply={apply} />
-      <div className={styles.rgb}>{["R", "G", "B"].map((channel, index) => <label key={channel}>{channel}<input type="number" min="0" max="255" step="1" value={rgb[index]} disabled={disabled} onChange={event => {
+      <label>Color picker<input type="color" value={validHex(value) ? value : "#000000"} disabled={disabled} onFocus={begin} onBlur={finish} onChange={event => { begin(); apply(event.target.value); }} /></label>
+      <HexInput key={key} begin={begin} finish={finish} value={value} disabled={disabled} apply={apply} />
+      <div className={styles.rgb}>{["R", "G", "B"].map((channel, index) => <label key={channel}>{channel}<input type="number" min="0" max="255" step="1" value={rgb[index]} disabled={disabled} onFocus={begin} onBlur={finish} onChange={event => {
         const n = Number(event.target.value); if (event.target.value === "" || !Number.isInteger(n) || n < 0 || n > 255) return;
         const result = [...rgb]; result[index] = n; apply("#" + result.map(v => v.toString(16).padStart(2, "0")).join(""));
       }} /></label>)}</div>
@@ -49,15 +54,16 @@ export default function ColorEditor({ template, colors = {}, enabled, selection,
       <button type="button" disabled={disabled || !palette[key]} onClick={() => { const next = { ...palette }; delete next[key]; commit(next); }}>Reset this color</button>
     </div>}
     <div className={styles.actions}>
-      <button type="button" disabled={disabled || !undo.length} onClick={() => { onChange(undo[undo.length - 1]); setUndo(history => history.slice(0, -1)); }}>Undo color change</button>
+      <button type="button" disabled={disabled || !undo.length} onClick={() => { finish(); setRedo(history => [...history, structuredClone(colors)]); onChange(undo[undo.length - 1]); setUndo(history => history.slice(0, -1)); }}>Undo color change</button>
+      <button type="button" disabled={disabled || !redo.length} onClick={() => { setUndo(history => [...history, structuredClone(colors)]); onChange(redo[redo.length - 1]); setRedo(history => history.slice(0, -1)); }}>Redo color change</button>
       <button type="button" disabled={disabled || !Object.keys(palette).length} onClick={() => commit({})}>Restore template defaults</button>
     </div>
     <small>Changes stay in your draft until you save and publish. Each template keeps its own palette.</small>
   </section>;
 }
 
-function HexInput({ value, disabled, apply }: { value: string; disabled: boolean; apply: (value: string) => void }) {
+function HexInput({ value, disabled, apply, begin, finish }: { value: string; disabled: boolean; apply: (value: string) => void; begin: () => void; finish: () => void }) {
   const [text, setText] = useState(value);
   return <label>HEX<input value={text} maxLength={7} spellCheck={false} placeholder="#AABBCC" aria-invalid={!!text && !validHex(text)} disabled={disabled}
-    onChange={event => { setText(event.target.value); if (validHex(event.target.value)) apply(event.target.value); }} onBlur={() => setText(value)} /></label>;
+    onFocus={begin} onChange={event => { setText(event.target.value); if (validHex(event.target.value)) apply(event.target.value); }} onBlur={() => { finish(); setText(value); }} /></label>;
 }
