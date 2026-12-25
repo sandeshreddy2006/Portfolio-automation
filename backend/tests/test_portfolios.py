@@ -400,3 +400,19 @@ def test_other_portfolios_validate_labels_addresses_and_limit(client):
                   [{"label": "", "url": "https://example.com"}],
                   [{"label": "Too many", "url": "https://example.com"}] * 11):
         assert create(owner, alternate_portfolios=links).status_code == 422
+
+
+def test_restoring_published_snapshot_discards_draft_without_changing_live(client):
+    owner = login_as(make_user())
+    assert create(owner).status_code == 201
+    original = owner.post("/api/portfolios/alex/publish").json()
+    live = original["published_content"]
+    changed = {**live, "name": "Unpublished experiment"}
+    saved = owner.put("/api/portfolios/alex", json={"draft_content": changed, "base_revision": original["revision"]}).json()
+    assert saved["has_unpublished_changes"] is True
+    reset = owner.put("/api/portfolios/alex", json={"draft_content": live, "base_revision": saved["revision"]})
+    assert reset.status_code == 200
+    assert reset.json()["draft_content"] == live
+    assert reset.json()["has_unpublished_changes"] is False
+    assert reset.json()["published_at"] == original["published_at"]
+    assert client.get("/api/public/alex").json()["published_content"] == live

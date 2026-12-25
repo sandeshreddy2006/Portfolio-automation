@@ -627,6 +627,6 @@ body:has([data-portfolio-export]) .platform-credits { display: none; }
   @keyframes cookie-arrive { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 }
 
-body:has([data-workspace-panel]){overflow:hidden}
+body[data-editor-active]{overflow:hidden}
 
-body:has([data-workspace-panel]) .site-header{position:relative;z-index:110;background:var(--paper,#fff);margin-block:0}
+body[data-editor-active] .site-header{position:relative;z-index:110;background:var(--paper,#fff);margin-block:0}

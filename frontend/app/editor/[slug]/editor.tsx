@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AuthLink } from "../../auth/auth-dialog";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { templateInfo } from "@/components/templates/meta";
 import { ApiError, portfolios, profile } from "@/lib/api";
@@ -42,6 +42,13 @@ function forPreview(content: PortfolioContent): PortfolioContent {
 
 export default function Editor({ slug }: { slug: string }) {
   const router = useRouter();
+  const pathname = usePathname();
+  useEffect(()=>{
+    const active=pathname===`/editor/${slug}`;
+    if(active)document.body.setAttribute("data-editor-active","");
+    else document.body.removeAttribute("data-editor-active");
+    return()=>document.body.removeAttribute("data-editor-active");
+  },[pathname,slug]);
   useEffect(()=>{
     const header=document.querySelector<HTMLElement>(".site-header");
     if(!header)return;
@@ -64,6 +71,7 @@ export default function Editor({ slug }: { slug: string }) {
   function resizePanel(width:number){const next=Math.round(Math.max(260,Math.min(520,window.innerWidth-454,width)));setPanelWidth(next);try{localStorage.setItem("editor-panel-width",String(next));}catch{}}
   const [panel, setPanel] = useState("design");
   const [sheet, setSheet] = useState(false);
+  const [colorGeneration,setColorGeneration]=useState(0);
   const [autosaving, setAutosaving] = useState(false);
   const autosaveLock = useRef(false);
   const [tab, setTab] = useState<"edit" | "preview">("edit");
@@ -156,9 +164,9 @@ export default function Editor({ slug }: { slug: string }) {
         setFrameReady(true);
       }
       if (event.origin === window.location.origin && event.source === frame.current?.contentWindow && event.data?.type === "portfolio-color-selected") {
-        const { template, keys, label } = event.data;
+        const { template, keys, label, options } = event.data;
         if (typeof template === "string" && Array.isArray(keys) && typeof label === "string") {
-          setColorSelection({ keys: keys.filter((key): key is string => typeof key === "string" && (templateColorCatalog[template] ?? []).includes(key)), label: label.slice(0, 100) });
+          setColorSelection({ keys: keys.filter((key): key is string => typeof key === "string" && (templateColorCatalog[template] ?? []).includes(key)), label: label.slice(0, 100), options: Array.isArray(options)?options.filter((item):item is {kind:string;key:string;label:string;color:string}=>Boolean(item)&&["Text","Background","Border"].includes(item.kind)&&typeof item.key==="string"&&(templateColorCatalog[template]??[]).includes(item.key)&&typeof item.label==="string"&&typeof item.color==="string").map(item=>({...item,label:item.label.slice(0,80)})):undefined });
         }
       }
     };
@@ -185,6 +193,22 @@ export default function Editor({ slug }: { slug: string }) {
     if (!profileDetails) return;
     setContent((current) => current ? fillUsingProfile(current, profileDetails.content, useProfilePhoto) : current);
     setNotice({ kind: "ok", text: "Profile details added to the draft. Review them before saving." });
+  }
+
+  async function discardDraft() {
+    if (!detail || busy || autosaving || autosaveLock.current) return;
+    const restoreLive=Boolean(detail.published_content);
+    if (!window.confirm(restoreLive ? "Discard all unpublished changes, including autosaved edits, and restore the live version? Your live website will stay unchanged." : "Discard your unsaved edits and return to the last saved draft?")) return;
+    setBusy("reset");setNotice(null);
+    try {
+      const latest=await portfolios.get(slug);
+      if(latest.revision!==detail.revision){setConflict(true);throw new Error("This draft changed elsewhere. Load the latest version before discarding changes.");}
+      if(restoreLive&&!latest.published_content)throw new Error("This portfolio is no longer live. Load the latest version before resetting.");
+      const next=restoreLive && latest.published_content ? await portfolios.save(slug, latest.published_content, latest.revision) : latest;
+      adopt(next);setColorSelection(null);setColorGeneration(value=>value+1);setConflict(false);
+      setNotice({kind:"ok",text:restoreLive?"Draft reset to the live version. Your live website is unchanged.":"Unsaved edits discarded."});
+    }catch(error){setNotice({kind:"error",text:error instanceof Error?error.message:"Could not reset the draft."});}
+    finally{setBusy("");}
   }
 
   async function saveDraft(): Promise<PortfolioDetail | null> {
@@ -303,10 +327,10 @@ export default function Editor({ slug }: { slug: string }) {
             </div>
           </div>
         <div className={styles.actions}>
-          <button type="button" className={`${styles.secondary} ${styles.panelToggle}`} aria-expanded={!collapsed} aria-label={collapsed?"Show panel":"Hide panel"} title={collapsed?"Show settings panel":"Hide settings panel"} onClick={()=>setCollapsed(value=>!value)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path d={collapsed?"m13 9 3 3-3 3":"m16 9-3 3 3 3"}/></svg></button>
+
           {live && (
             <>
-<details className={styles.toolbarMenu}><summary aria-label="More actions">•••</summary><div><button type="button" onClick={event=>{void copyLink();event.currentTarget.closest("details")?.removeAttribute("open");}}>{copied ? "Copied!" : "Copy link"}</button></div></details>
+<details className={styles.toolbarMenu}><summary aria-label="More actions">•••</summary><div><button type="button" onClick={event=>{void copyLink();event.currentTarget.closest("details")?.removeAttribute("open");}}>{copied ? "Copied!" : "Copy link"}</button><button type="button" disabled={busy!==""||autosaving||(!dirty&&!detail.has_unpublished_changes)} onClick={event=>{event.currentTarget.closest("details")?.removeAttribute("open");void discardDraft();}}>Discard draft changes</button></div></details>
               <Link href={`/p/${slug}`} target="_blank" className={styles.secondary}>View live</Link>
             </>
           )}
@@ -334,6 +358,7 @@ export default function Editor({ slug }: { slug: string }) {
       <nav className={styles.workspaceRail} aria-label="Editor panels">{["design","colors","content","settings"].map(item=><button type="button" key={item} aria-pressed={panel===item} onClick={()=>{setPanel(item);setSheet(true);setCollapsed(false);}}>{item[0].toUpperCase()+item.slice(1)}</button>)}</nav>
       <button type="button" className={styles.closeSheet} onClick={()=>setSheet(false)}>Close settings</button>
       <div className={styles.split}>
+        <div className={styles.panelHeader}><span>{panel[0].toUpperCase()+panel.slice(1)}</span>          <button type="button" className={`${styles.secondary} ${styles.panelToggle}`} aria-expanded={!collapsed} aria-label={collapsed?"Show panel":"Hide panel"} title={collapsed?"Show settings panel":"Hide settings panel"} onClick={()=>setCollapsed(value=>!value)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path d={collapsed?"m13 9 3 3-3 3":"m16 9-3 3 3 3"}/></svg></button></div>
         <form className={styles.form} onSubmit={(event) => { event.preventDefault(); run("save"); }}>
           <nav className={styles.sectionNav} aria-label="Jump to a section">
             {[["design", "Design"], ["colors", "Colors"], ["about", "About you"], ["projects", "Projects"], ["experience", "Experience"], ["credentials", "Credentials"], ["links", "Links"], ["visibility", "Publish settings"], ["hosting", "Hosting"]].filter(([id])=>content.template_id!=="neon-boulevard"||!["design","colors"].includes(id)).map(([id, label]) => (
@@ -343,15 +368,15 @@ export default function Editor({ slug }: { slug: string }) {
           </nav>
           {content.template_id === "neon-boulevard" && ["design","colors"].includes(panel) && <p>This personal template uses a fixed portrait and palette. Open Content to edit your portfolio.</p>}
           {profileDetails && (
-            <section className={styles.group}>
-              <h2>Use saved details</h2>
-              <p className={styles.hint}>Fill empty fields and add entries from your profile.</p>
+            <section className={`${styles.group} ${styles.profileTools}`} >
+              <h2>Start with your profile</h2>
+              <p className={styles.hint}>Bring your saved bio, projects and experience into this draft.</p>
               {content.template_id!=="neon-boulevard" && profileDetails.content.avatar && (
                 <label className={styles.profileCheck}><input type="checkbox" checked={useProfilePhoto}
                   onChange={(event) => setUseProfilePhoto(event.target.checked)} /> Use my profile photo</label>
               )}
               <div className={styles.actions}>
-                <button type="button" className={styles.secondary} disabled={busy !== ""} onClick={fillFromProfile}>Fill using profile</button>
+                <button type="button" className={styles.secondary} disabled={busy !== ""} onClick={fillFromProfile}>Fill using profile <span aria-hidden="true">↗</span></button>
                 <Link className={styles.secondary} href="/profile" target="_blank" rel="noopener noreferrer">View profile</Link>
               </div>
             </section>
@@ -373,8 +398,8 @@ export default function Editor({ slug }: { slug: string }) {
             </div>
           </section>}
 
-          {content.template_id!=="neon-boulevard" && <ColorEditor key={content.template_id} template={content.template_id} colors={content.colors} enabled={selectColors} selection={colorSelection} disabled={busy !== ""}
-            onToggle={() => setSelectColors(value => !value)} onClearSelection={() => setColorSelection(null)} onChange={(colors) => update({ colors })} />}
+          {content.template_id!=="neon-boulevard" && <ColorEditor key={`${content.template_id}-${colorGeneration}`} template={content.template_id} colors={content.colors} enabled={selectColors} selection={colorSelection} disabled={busy !== ""}
+            onToggle={() => setSelectColors(value => !value)} onClearSelection={() => {setColorSelection(null);frame.current?.contentWindow?.postMessage({type:"portfolio-color-clear"},location.origin);}} onChange={(colors) => update({ colors })} />}
           <details id="sec-about" className={styles.group}>
             <summary>About you</summary>
             {content.template_id!=="neon-boulevard" && <ImageField label="Profile photo" kind="avatar" template={content.template_id} value={content.avatar}
@@ -482,6 +507,11 @@ export default function Editor({ slug }: { slug: string }) {
                 </button>
               </>
             )}
+          </section>
+          <section id="sec-draft-controls" className={`${styles.group} ${styles.draftControls}`}>
+            <span className={styles.controlEyebrow}>DRAFT HISTORY</span><h2>{live?"Back to your live version":"Discard unsaved edits"}</h2>
+            <p>{live?"Remove all unpublished edits, including autosaved changes, and restore the version visitors see. Your live website stays unchanged.":"There is no live version yet. You can discard unsaved edits and return to your last saved draft."}</p>
+            <button type="button" className={styles.danger} disabled={busy!==""||autosaving||(!dirty&&!detail.has_unpublished_changes)||(!live&&!dirty)} onClick={()=>void discardDraft()}>{busy==="reset"?"Restoring…":live?"Discard draft changes":"Discard unsaved changes"}</button>
           </section>
           <HostingSettings slug={slug} published={live} unpublished={dirty || detail.has_unpublished_changes}
             disabled={busy !== ""} publish={() => void run("publish")} />

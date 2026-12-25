@@ -88,7 +88,7 @@ export default function ResumeImport({ content, disabled, onApply, onStore }: {
       }} />
       <div className={styles.actions}>
         <button className={styles.secondary} type="button" disabled={busy || disabled} onClick={() => input.current?.click()}>
-          {busy ? "Reading PDF…" : "Choose PDF"}
+          {busy ? "Reading PDF…" : "Import résumé"}
         </button>
       </div>
       {error && <p className={styles.error} role="alert">{error}</p>}
