@@ -628,3 +628,5 @@ body:has([data-portfolio-export]) .platform-credits { display: none; }
 }
 
 body:has([data-workspace-panel]){overflow:hidden}
+
+body:has([data-workspace-panel]) .site-header{position:relative;z-index:110;background:var(--paper,#fff);margin-block:0}

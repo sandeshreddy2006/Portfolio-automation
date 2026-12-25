@@ -43,11 +43,10 @@ export default function ColorEditor({ template, colors = {}, enabled, selection,
 
   return <section id="sec-colors" className={styles.panel} aria-labelledby="color-editor-title">
     <div className={styles.heading}><div><h2 id="color-editor-title">Template colors</h2></div></div>
-    <p>Pick an area in the preview, then choose its color. Matching colors update together in this template. Uploaded images keep their colors.</p>
-    {enabled && <p>Click an item in the preview, or choose a named role below.</p>}
+    <p>Choose a color role, or select an item in the preview. Shared colors update together.</p>
     {selection && <p className={styles.selection} role="status">{selection.label}{!selection.keys.length && " · Try a nearby text, border, or background, or choose from the palette below."}</p>}
     {selection && <button type="button" disabled={disabled} onClick={onClearSelection}>Show all template colors</button>}
-    <div className={styles.swatches} aria-label="Editable template colors">{entries.map(([label,id]) => <button key={label+id} type="button" title={`Default #${id}`} aria-label={`Edit ${label}`} aria-pressed={key === id} disabled={disabled}  onClick={() => { finish(); onClearSelection(); setChosen(id); }}><i style={{background:palette[id]??`#${id}`}}/>{label}<small>{palette[id]??`#${id}`}</small></button>)}</div>
+    <div className={styles.swatches} aria-label="Editable template colors">{entries.slice(0,5).map(([label,id]) => <button key={label+id} type="button" title={`Default #${id}`} aria-label={`Edit ${label}`} aria-pressed={key === id} disabled={disabled}  onClick={() => { finish(); onClearSelection(); setChosen(id); }}><i style={{background:palette[id]??`#${id}`}}/>{label}<small>{palette[id]??`#${id}`}</small></button>)}</div>
     {key && keys.includes(key) && <div className={styles.controls}>
       <label>Color picker<input type="color" value={validHex(value) ? value : "#000000"} disabled={disabled} onFocus={begin} onBlur={finish} onChange={event => { begin(); apply(event.target.value); }} /></label>
       <HexInput key={key} begin={begin} finish={finish} value={value} disabled={disabled} apply={apply} />
@@ -60,6 +59,7 @@ export default function ColorEditor({ template, colors = {}, enabled, selection,
       <small>Original: #{key}. Reset returns exactly to the template’s default.</small>
       <button type="button" disabled={disabled || !palette[key]} onClick={() => { const next = { ...palette }; delete next[key]; commit(next); }}>Reset this color</button>
     </div>}
+    {entries.length>5&&<details className={styles.extraColors}><summary>Additional colors ({entries.length-5})</summary><div className={styles.swatches}>{entries.slice(5).map(([label,id])=><button type="button" key={id} aria-label={`Edit ${label}`} aria-pressed={key===id} disabled={disabled} onClick={()=>{finish();onClearSelection();setChosen(id);}}><i style={{background:palette[id]??`#${id}`}}/>{label}<small>{palette[id]??`#${id}`}</small></button>)}</div></details>}
     <div className={styles.actions}>
       <button type="button" disabled={disabled || !undo.length} onClick={() => { finish(); setRedo(history => [...history, structuredClone(colors)]); onChange(undo[undo.length - 1]); setUndo(history => history.slice(0, -1)); }}>Undo color change</button>
       <button type="button" disabled={disabled || !redo.length} onClick={() => { setUndo(history => [...history, structuredClone(colors)]); onChange(redo[redo.length - 1]); setRedo(history => history.slice(0, -1)); }}>Redo color change</button>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { AuthLink } from "../../auth/auth-dialog";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { templateInfo } from "@/components/templates/meta";
 import { ApiError, portfolios, profile } from "@/lib/api";
 import { type PortfolioContent, type PortfolioDetail, type ProfileDetails } from "@/lib/portfolio";
@@ -42,6 +42,13 @@ function forPreview(content: PortfolioContent): PortfolioContent {
 
 export default function Editor({ slug }: { slug: string }) {
   const router = useRouter();
+  useEffect(()=>{
+    const header=document.querySelector<HTMLElement>(".site-header");
+    if(!header)return;
+    const measure=()=>document.documentElement.style.setProperty("--studio-header-height",`${header.getBoundingClientRect().height}px`);
+    measure();const observer=new ResizeObserver(measure);observer.observe(header);
+    return()=>{observer.disconnect();document.documentElement.style.removeProperty("--studio-header-height");};
+  },[]);
   const isAdmin = useAccount()?.is_admin === true;
   const [load, setLoad] = useState<Load>("loading");
   const [detail, setDetail] = useState<PortfolioDetail | null>(null);
@@ -50,6 +57,11 @@ export default function Editor({ slug }: { slug: string }) {
   const [busy, setBusy] = useState("");
   const [notice, setNotice] = useState<Notice>(null);
   const [device, setDevice] = useState<Device>("desktop");
+  const [panelWidth,setPanelWidth]=useState(340);
+  const [collapsed,setCollapsed]=useState(false);
+  const [resizing,setResizing]=useState(false);
+  useEffect(()=>{try{const width=Number(localStorage.getItem("editor-panel-width"));if(width>=260&&width<=520)setPanelWidth(width);}catch{}},[]);
+  function resizePanel(width:number){const next=Math.round(Math.max(260,Math.min(520,window.innerWidth-454,width)));setPanelWidth(next);try{localStorage.setItem("editor-panel-width",String(next));}catch{}}
   const [panel, setPanel] = useState("design");
   const [sheet, setSheet] = useState(false);
   const [autosaving, setAutosaving] = useState(false);
@@ -271,7 +283,7 @@ export default function Editor({ slug }: { slug: string }) {
   const statusText = !live ? "Draft — not public yet" : detail.has_unpublished_changes || dirty ? "Live, with changes not yet published" : "Live";
 
   return (
-    <main className={styles.editor} data-tab={tab} data-workspace-panel={panel} data-sheet={sheet||undefined}>
+    <main className={styles.editor} data-tab={tab} data-workspace-panel={panel} data-sheet={sheet||undefined} data-collapsed={collapsed||undefined} data-resizing={resizing||undefined} style={{"--editor-panel-width":`${panelWidth}px`} as CSSProperties}>
       <div className={styles.toolbar}>
         <div>
           <Link href="/dashboard" className={styles.back}>← All portfolios</Link>
@@ -280,10 +292,21 @@ export default function Editor({ slug }: { slug: string }) {
             {autosaving ? "Saving…" : !dirty ? "Draft saved · " + statusText : statusText}{dirty ? " · unsaved edits" : ""}
           </p>
         </div>
+          <div className={styles.previewBar}>
+            <span>Live preview</span>
+            <div role="group" aria-label="Preview size">
+              {(["desktop", "tablet", "mobile"] as const).map((size) => (
+                <button key={size} type="button" aria-pressed={device === size} onClick={() => setDevice(size)}>
+                  {size[0].toUpperCase() + size.slice(1)}
+                </button>
+              ))}
+            </div>
+          </div>
         <div className={styles.actions}>
+          <button type="button" className={`${styles.secondary} ${styles.panelToggle}`} aria-expanded={!collapsed} onClick={()=>setCollapsed(value=>!value)}>{collapsed?"Show panel":"Hide panel"}</button>
           {live && (
             <>
-<details><summary className={styles.secondary}>More</summary><button type="button" onClick={copyLink}>{copied ? "Copied!" : "Copy link"}</button></details>
+<details className={styles.toolbarMenu}><summary aria-label="More actions">•••</summary><div><button type="button" onClick={event=>{void copyLink();event.currentTarget.closest("details")?.removeAttribute("open");}}>{copied ? "Copied!" : "Copy link"}</button></div></details>
               <Link href={`/p/${slug}`} target="_blank" className={styles.secondary}>View live</Link>
             </>
           )}
@@ -308,7 +331,7 @@ export default function Editor({ slug }: { slug: string }) {
         <button type="button" role="tab" aria-selected={tab === "preview"} onClick={() => setTab("preview")}>Preview</button>
       </div>
 
-      <nav className={styles.workspaceRail} aria-label="Editor panels">{["design","colors","content","settings"].map(item=><button type="button" key={item} aria-pressed={panel===item} onClick={()=>{setPanel(item);setSheet(true);}}>{item[0].toUpperCase()+item.slice(1)}</button>)}</nav>
+      <nav className={styles.workspaceRail} aria-label="Editor panels">{["design","colors","content","settings"].map(item=><button type="button" key={item} aria-pressed={panel===item} onClick={()=>{setPanel(item);setSheet(true);setCollapsed(false);}}>{item[0].toUpperCase()+item.slice(1)}</button>)}</nav>
       <button type="button" className={styles.closeSheet} onClick={()=>setSheet(false)}>Close settings</button>
       <div className={styles.split}>
         <form className={styles.form} onSubmit={(event) => { event.preventDefault(); run("save"); }}>
@@ -464,17 +487,8 @@ export default function Editor({ slug }: { slug: string }) {
             disabled={busy !== ""} publish={() => void run("publish")} />
         </form>
 
+        <div className={styles.panelDivider} role="separator" tabIndex={0} aria-label="Resize settings panel" aria-orientation="vertical" aria-valuemin={260} aria-valuemax={520} aria-valuenow={panelWidth} onDoubleClick={()=>resizePanel(340)} onKeyDown={event=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(event.key)){event.preventDefault();resizePanel(event.key==="Home"?260:event.key==="End"?520:panelWidth+(event.key==="ArrowLeft"?-20:20));}}} onPointerDown={event=>{event.currentTarget.setPointerCapture(event.pointerId);setResizing(true);}} onPointerMove={event=>{if(event.currentTarget.hasPointerCapture(event.pointerId))resizePanel(event.clientX-88);}} onPointerUp={event=>{event.currentTarget.releasePointerCapture(event.pointerId);setResizing(false);}} onLostPointerCapture={()=>setResizing(false)}><span/></div>
         <aside className={styles.preview} aria-label="Live preview">
-          <div className={styles.previewBar}>
-            <span>Live preview</span>
-            <div role="group" aria-label="Preview size">
-              {(["desktop", "tablet", "mobile"] as const).map((size) => (
-                <button key={size} type="button" aria-pressed={device === size} onClick={() => setDevice(size)}>
-                  {size[0].toUpperCase() + size.slice(1)}
-                </button>
-              ))}
-            </div>
-          </div>
           <div className={styles.previewStage}>
             <iframe ref={frame} title="Portfolio preview" src="/preview-frame" style={{ width: DEVICE_WIDTH[device] }} />
           </div>

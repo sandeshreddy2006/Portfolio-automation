@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import StudioHeader from "../../studio-header";
 
 import Editor from "./editor";
 
@@ -16,7 +17,7 @@ async function EditorLoader({ params }: { params: PageProps<"/editor/[slug]">["p
 export default function EditorPage({ params }: PageProps<"/editor/[slug]">) {
   return (
     <>
-
+      <StudioHeader />
       <Suspense fallback={<main className="page-width"><p role="status">Loading…</p></main>}>
         <EditorLoader params={params} />
       </Suspense>
