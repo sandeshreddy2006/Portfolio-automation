@@ -50,6 +50,10 @@ export default function Editor({ slug }: { slug: string }) {
   const [busy, setBusy] = useState("");
   const [notice, setNotice] = useState<Notice>(null);
   const [device, setDevice] = useState<Device>("desktop");
+  const [panel, setPanel] = useState("design");
+  const [sheet, setSheet] = useState(false);
+  const [autosaving, setAutosaving] = useState(false);
+  const autosaveLock = useRef(false);
   const [tab, setTab] = useState<"edit" | "preview">("edit");
   const [frameReady, setFrameReady] = useState(false);
   const [selectColors, setSelectColors] = useState(false);
@@ -104,6 +108,24 @@ export default function Editor({ slug }: { slug: string }) {
   }, [load]);
 
   const dirty = content !== null && JSON.stringify(content) !== saved;
+  useEffect(() => { setSelectColors(panel === "colors"); }, [panel]);
+  useEffect(() => {
+    if (!content || !detail || JSON.stringify(content) === saved || busy || conflict) return;
+    const timer = setTimeout(async () => {
+      if (autosaveLock.current) return;
+      const prepared = prepareProfile(content);
+      if (prepared.error) return;
+      autosaveLock.current = true; setAutosaving(true);
+      try {
+        const next = await portfolios.save(slug, prepared.value, detail.revision);
+        setDetail(next); setSaved(JSON.stringify(next.draft_content));
+        setContent(current => JSON.stringify(current) === JSON.stringify(content) ? next.draft_content : current);
+      } catch (error) { setConflict(true); setNotice({kind:"error",text:error instanceof Error ? error.message : "Draft could not be saved. Please retry manually."}); }
+      finally { autosaveLock.current = false; setAutosaving(false); }
+    }, 1400);
+    return () => clearTimeout(timer);
+  }, [content, detail, saved, busy, conflict, slug]);
+
 
   useEffect(() => {
     if (!dirty) return;
@@ -246,26 +268,26 @@ export default function Editor({ slug }: { slug: string }) {
   const statusText = !live ? "Draft — not public yet" : detail.has_unpublished_changes || dirty ? "Live, with changes not yet published" : "Live";
 
   return (
-    <main className={styles.editor} data-tab={tab}>
+    <main className={styles.editor} data-tab={tab} data-workspace-panel={panel} data-sheet={sheet||undefined}>
       <div className={styles.toolbar}>
         <div>
           <Link href="/dashboard" className={styles.back}>← All portfolios</Link>
           <p className={styles.status}>
             <span className={`${styles.dot} ${live ? styles.dotLive : ""}`} aria-hidden="true" />
-            {statusText}{dirty ? " · unsaved edits" : ""}
+            {autosaving ? "Saving…" : !dirty ? "Draft saved · " + statusText : statusText}{dirty ? " · unsaved edits" : ""}
           </p>
         </div>
         <div className={styles.actions}>
           {live && (
             <>
-              <button type="button" className={styles.secondary} onClick={copyLink}>{copied ? "Copied!" : "Copy link"}</button>
+<details><summary className={styles.secondary}>More</summary><button type="button" onClick={copyLink}>{copied ? "Copied!" : "Copy link"}</button></details>
               <Link href={`/p/${slug}`} target="_blank" className={styles.secondary}>View live</Link>
             </>
           )}
           <button type="button" className={styles.secondary} disabled={!dirty || busy !== ""} onClick={() => run("save")}>
             {busy === "save" ? "Saving…" : "Save draft"}
           </button>
-          <button type="button" className={styles.primary} disabled={busy !== "" || (live && !dirty && !detail.has_unpublished_changes)} onClick={() => run("publish")}>
+          <button type="button" className={styles.primary} disabled={autosaving || busy !== "" || (live && !dirty && !detail.has_unpublished_changes)} onClick={() => run("publish")}>
             {busy === "publish" ? "Publishing…" : live ? "Publish changes" : "Publish"}
           </button>
         </div>
@@ -283,6 +305,8 @@ export default function Editor({ slug }: { slug: string }) {
         <button type="button" role="tab" aria-selected={tab === "preview"} onClick={() => setTab("preview")}>Preview</button>
       </div>
 
+      <nav className={styles.workspaceRail} aria-label="Editor panels">{["design","colors","content","settings"].map(item=><button type="button" key={item} aria-pressed={panel===item} onClick={()=>{setPanel(item);setSheet(true);}}>{item[0].toUpperCase()+item.slice(1)}</button>)}</nav>
+      <button type="button" className={styles.closeSheet} onClick={()=>setSheet(false)}>Close settings</button>
       <div className={styles.split}>
         <form className={styles.form} onSubmit={(event) => { event.preventDefault(); run("save"); }}>
           <nav className={styles.sectionNav} aria-label="Jump to a section">

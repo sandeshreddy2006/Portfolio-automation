@@ -626,3 +626,5 @@ body:has([data-portfolio-export]) .platform-credits { display: none; }
   .cookie-panel-banner { animation: cookie-arrive 350ms ease-out both; }
   @keyframes cookie-arrive { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 }
+
+body:has([data-workspace-panel]){overflow:hidden}
