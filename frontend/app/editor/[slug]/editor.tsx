@@ -15,6 +15,7 @@ import ResumeImport from "./resume-import";
 import { useAccount } from "../../auth/use-account";
 import BulletField from "../bullet-field";
 import PortfolioFields from "./portfolio-fields";
+import SectionHelp from "../section-help";
 import ColorEditor, { type ColorSelection } from "../color-editor";
 import { templateColorCatalog } from "@/lib/template-color-catalog";
 import { applyResumeDetails, fillUsingProfile, prepareProfile } from "@/lib/profile";
@@ -360,6 +361,7 @@ export default function Editor({ slug }: { slug: string }) {
       <div className={styles.split}>
         <div className={styles.panelHeader}><span>{panel[0].toUpperCase()+panel.slice(1)}</span>          <button type="button" className={`${styles.secondary} ${styles.panelToggle}`} aria-expanded={!collapsed} aria-label={collapsed?"Show panel":"Hide panel"} title={collapsed?"Show settings panel":"Hide settings panel"} onClick={()=>setCollapsed(value=>!value)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path d={collapsed?"m13 9 3 3-3 3":"m16 9-3 3 3 3"}/></svg></button></div>
         <form className={styles.form} onSubmit={(event) => { event.preventDefault(); run("save"); }}>
+          {(panel==="design"||panel==="content"||panel==="settings")&&<SectionHelp section={panel}/>}
           <nav className={styles.sectionNav} aria-label="Jump to a section">
             {[["design", "Design"], ["colors", "Colors"], ["about", "About you"], ["projects", "Projects"], ["experience", "Experience"], ["credentials", "Credentials"], ["links", "Links"], ["visibility", "Publish settings"], ["hosting", "Hosting"]].filter(([id])=>content.template_id!=="neon-boulevard"||!["design","colors"].includes(id)).map(([id, label]) => (
               <a key={id} href={`#sec-${id}`}>{label}</a>

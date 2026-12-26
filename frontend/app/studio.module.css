@@ -268,3 +268,5 @@
 .editor[data-workspace-panel=content] .form>[id="sec-draft-controls"]{display:none}
 @media(min-width:761px){.editor[data-workspace-panel] .form{display:block}.editor[data-workspace-panel] .form>section{margin-bottom:16px}.editor[data-workspace-panel=content] .form>details.group{margin-bottom:12px}}
 @media(min-width:761px){.editor[data-workspace-panel][data-collapsed] .form{display:none}}
+
+.editor[data-workspace-panel] .form>[data-editor-help]{display:block;padding:0;margin:0 0 16px;border:0;background:none}
