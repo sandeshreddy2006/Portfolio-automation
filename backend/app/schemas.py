@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl, StringConstraints
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl, StringConstraints, model_validator
 
 
 Slug = Annotated[
@@ -74,7 +74,21 @@ class ProfileDetails(BaseModel):
     resume_id: ResumeId | None = None
 
 
+class ElementPaint(BaseModel):
+    path: list[Annotated[int, Field(ge=1, le=1000)]] = Field(min_length=1, max_length=24)
+    tags: list[Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9-]{0,30}$")]] | None = Field(default=None, min_length=1, max_length=24)
+    property: Literal["color", "background-color", "border-color"]
+    value: HexColor
+
+    @model_validator(mode="after")
+    def matching_path_tags(self):
+        if self.tags is not None and len(self.tags) != len(self.path):
+            raise ValueError("Element tags must match the path length.")
+        return self
+
+
 class PortfolioContent(ProfileContent):
+    element_colors: dict[Slug, Annotated[list[ElementPaint], Field(max_length=500)]] = Field(default_factory=dict, max_length=16)
     alternate_portfolios_enabled: bool = False
     alternate_portfolios_heading: str = Field(default="Not your style? Try another portfolio.", max_length=160)
     alternate_portfolios: list[PortfolioLink] = Field(default_factory=list, max_length=10)

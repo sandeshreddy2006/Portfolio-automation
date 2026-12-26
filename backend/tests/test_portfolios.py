@@ -416,3 +416,20 @@ def test_restoring_published_snapshot_discards_draft_without_changing_live(clien
     assert reset.json()["has_unpublished_changes"] is False
     assert reset.json()["published_at"] == original["published_at"]
     assert client.get("/api/public/alex").json()["published_content"] == live
+
+
+def test_independent_element_colors_publish_and_validate(client):
+    owner = login_as(make_user())
+    paints = {"editorial": [{"path": [2, 2, 1], "tags": ["main", "section", "h1"], "property": "color", "value": "#733977"}]}
+    response = create(owner, element_colors=paints)
+    assert response.status_code == 201
+    assert response.json()["draft_content"]["element_colors"] == paints
+    assert owner.post("/api/portfolios/alex/publish").status_code == 200
+    assert client.get("/api/public/alex").json()["published_content"]["element_colors"] == paints
+    for invalid in [
+        {"path": [0], "property": "color", "value": "#733977"},
+        {"path": [1], "tags": ["div", "p"], "property": "color", "value": "#733977"},
+        {"path": [1], "property": "position", "value": "#733977"},
+        {"path": [1], "property": "color", "value": "red;display:none"},
+    ]:
+        assert create(owner, slug="invalid-paint", element_colors={"editorial": [invalid]}).status_code == 422

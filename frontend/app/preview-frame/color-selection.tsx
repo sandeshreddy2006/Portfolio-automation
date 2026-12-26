@@ -32,8 +32,10 @@ export function ColorSelection({ content, enabled }: { content: PortfolioContent
       const target = inside(event);
       if (!target) return;
       prevent(event);
-      const options:{kind:string;key:string;label:string;color:string}[]=[];
-      function add(kind:string,raw:string){const hex=rgbToHex(raw);if(!hex)return;for(const key of tokens){if((content.colors?.[content.template_id]?.[key]??`#${key}`).toLowerCase()===hex&&!options.some(item=>item.kind===kind&&item.key===key)){const role=Object.entries(templateColorRoles[content.template_id]??{}).find(([,token])=>token===key)?.[0];options.push({kind,key,label:role&&role!==kind?`${kind} · ${role}`:kind,color:hex});}}}
+      const options:{kind:string;key:string;label:string;color:string;path:number[];tags:string[];property:string}[]=[];
+      const path:number[]=[],tags:string[]=[];let node:Element|null=target;
+      while(node&&node!==root){const ancestor:Element|null=node.parentElement;if(!ancestor)break;path.unshift(Array.from(ancestor.children).filter(child=>child.tagName===node!.tagName).indexOf(node)+1);tags.unshift(node.tagName.toLowerCase());node=ancestor;}
+      function add(kind:string,raw:string){const hex=rgbToHex(raw);if(!hex)return;const property=kind==='Text'?'color':kind==='Border'?'border-color':'background-color';if(!options.some(item=>item.kind===kind))options.push({kind,key:hex.slice(1),label:kind,color:hex,path,tags,property});}
       const css=getComputedStyle(target);
       if(!(target instanceof HTMLImageElement)&&target.textContent?.trim())add('Text',css.color);
       let background:Element|null=target;

@@ -35,6 +35,7 @@ export type ProfileContent = {
 export type ProfileDetails = { content: ProfileContent; email: string; google_connected: boolean; resume_id: string | null };
 
 export type PortfolioContent = ProfileContent & {
+  element_colors?: import("./element-colors").ElementColors;
   alternate_portfolios_enabled?: boolean;
   alternate_portfolios_heading?: string;
   alternate_portfolios?: PortfolioLink[];

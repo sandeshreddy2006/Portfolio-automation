@@ -16,6 +16,7 @@ import { useAccount } from "../../auth/use-account";
 import BulletField from "../bullet-field";
 import PortfolioFields from "./portfolio-fields";
 import SectionHelp from "../section-help";
+import {validPath} from "@/lib/element-colors";
 import ColorEditor, { type ColorSelection } from "../color-editor";
 import { templateColorCatalog } from "@/lib/template-color-catalog";
 import { applyResumeDetails, fillUsingProfile, prepareProfile } from "@/lib/profile";
@@ -167,7 +168,7 @@ export default function Editor({ slug }: { slug: string }) {
       if (event.origin === window.location.origin && event.source === frame.current?.contentWindow && event.data?.type === "portfolio-color-selected") {
         const { template, keys, label, options } = event.data;
         if (typeof template === "string" && Array.isArray(keys) && typeof label === "string") {
-          setColorSelection({ keys: keys.filter((key): key is string => typeof key === "string" && (templateColorCatalog[template] ?? []).includes(key)), label: label.slice(0, 100), options: Array.isArray(options)?options.filter((item):item is {kind:string;key:string;label:string;color:string}=>Boolean(item)&&["Text","Background","Border"].includes(item.kind)&&typeof item.key==="string"&&(templateColorCatalog[template]??[]).includes(item.key)&&typeof item.label==="string"&&typeof item.color==="string").map(item=>({...item,label:item.label.slice(0,80)})):undefined });
+          setColorSelection({ keys: keys.filter((key): key is string => typeof key === "string" && (templateColorCatalog[template] ?? []).includes(key)), label: label.slice(0, 100), options: Array.isArray(options)?options.filter((item):item is {kind:string;key:string;label:string;color:string;path:number[];tags:string[];property:"color"|"background-color"|"border-color"}=>Boolean(item)&&["Text","Background","Border"].includes(item.kind)&&typeof item.key==="string"&&validPath(item.path)&&Array.isArray(item.tags)&&item.tags.length===item.path.length&&item.tags.every((tag:unknown)=>typeof tag==="string"&&/^[a-z][a-z0-9-]{0,30}$/.test(tag))&&["color","background-color","border-color"].includes(item.property)&&typeof item.label==="string"&&typeof item.color==="string").map(item=>({...item,label:item.label.slice(0,80)})):undefined });
         }
       }
     };
@@ -400,8 +401,8 @@ export default function Editor({ slug }: { slug: string }) {
             </div>
           </section>}
 
-          {content.template_id!=="neon-boulevard" && <ColorEditor key={`${content.template_id}-${colorGeneration}`} template={content.template_id} colors={content.colors} enabled={selectColors} selection={colorSelection} disabled={busy !== ""}
-            onToggle={() => setSelectColors(value => !value)} onClearSelection={() => {setColorSelection(null);frame.current?.contentWindow?.postMessage({type:"portfolio-color-clear"},location.origin);}} onChange={(colors) => update({ colors })} />}
+          {content.template_id!=="neon-boulevard" && <ColorEditor key={`${content.template_id}-${colorGeneration}`} template={content.template_id} colors={content.colors} elementColors={content.element_colors} enabled={selectColors} selection={colorSelection} disabled={busy !== ""}
+            onToggle={() => setSelectColors(value => !value)} onClearSelection={() => {setColorSelection(null);frame.current?.contentWindow?.postMessage({type:"portfolio-color-clear"},location.origin);}} onChange={(colors,element_colors) => update({ colors, ...(element_colors?{element_colors}:{}) })} />}
           <details id="sec-about" className={styles.group}>
             <summary>About you</summary>
             {content.template_id!=="neon-boulevard" && <ImageField label="Profile photo" kind="avatar" template={content.template_id} value={content.avatar}

@@ -12,6 +12,7 @@ import { MAX_PORTFOLIOS, type PortfolioSummary, type ProfileContent } from "@/li
 import { fillUsingProfile } from "@/lib/profile";
 import styles from "../studio.module.css";
 import dashboard from "./dashboard.module.css";
+import SectionHelp from "../editor/section-help";
 import DashboardPreview from "./dashboard-preview";
 import HomeSections from "../home-sections";
 
@@ -217,6 +218,7 @@ export default function Dashboard() {
             <p className="hero-description">
               {latest ? <>Pick up where you left off with <strong>{latest.name}</strong>.</> : "Choose a design and give your best work a home."}
             </p>
+            <div style={{maxWidth:360,marginTop:18}}><SectionHelp section="dashboard"/></div>
             <div className="hero-actions">
               {latest ? (
                 <Link className={`primary-link ${dashboard.shortcut} ${dashboard.shortcutPrimary}`} href={`/editor/${latest.slug}`}><ShortcutIcon kind="edit" /> Continue editing</Link>

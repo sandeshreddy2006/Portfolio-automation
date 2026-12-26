@@ -1,0 +1,5 @@
+import {validHex} from './template-colors';
+export type ElementPaint={path:number[];property:'color'|'background-color'|'border-color';value:string;tags?:string[]|null};
+export type ElementColors=Record<string,ElementPaint[]>;
+export const validPath=(path:unknown):path is number[]=>Array.isArray(path)&&path.length>0&&path.length<=24&&path.every(value=>Number.isInteger(value)&&value>=1&&value<=1000);
+export function elementColorCss(template:string,colors?:ElementColors){if(!/^[a-z0-9-]+$/.test(template))return '';return (colors?.[template]??[]).filter(item=>validPath(item.path)&&['color','background-color','border-color'].includes(item.property)&&validHex(item.value)&&(!item.tags||(item.tags.length===item.path.length&&item.tags.every(tag=>/^[a-z][a-z0-9-]{0,30}$/.test(tag))))).map(item=>`[data-template-theme="${template}"]${item.path.map((index,at)=>item.tags?` > ${item.tags[at]}:nth-of-type(${index})`:` > :nth-child(${index})`).join('')}{${item.property}:${item.value}!important}`).join('\n');}
